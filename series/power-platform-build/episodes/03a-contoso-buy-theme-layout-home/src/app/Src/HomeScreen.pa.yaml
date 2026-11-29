@@ -1,0 +1,266 @@
+# Home screen: Alex's own purchase requests, newest first, with search, status tabs and the budget of the cost centre.
+#   Layout      navy header bar + body; the body is one column on a phone and list + budget card side by side from
+#               ScreenSize.Medium (SizeBreakpoints 600 / 900 / 1200 in App)
+#   Delegation  One Filter: `in` on a choice with the tab's statuses (TabStatuses, a named formula), StartsWith on the number and
+#               the title, then SortByColumns: all delegate to Dataverse. Part 3A's Search(Switch(...)) showed no warning but was not
+#               delegated (Data row limit 1: PR-02508 not found in All); fixed at the start of part 3B. No Text(column), Len or Trim.
+#   States      refreshing (isRefreshing), empty (no rows for this tab or search), and the normal list
+Screens:
+  HomeScreen:
+    Properties:
+      Fill: =Brand.Surface
+      OnVisible: =Set(isRefreshing, false); Set(showAll, false)
+    Children:
+      - conHeader:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutGap: =12
+            PaddingLeft: =16
+            PaddingRight: =8
+            Fill: =Brand.Navy
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =HeaderHeight
+          Children:
+            - lblWordmark:
+                Control: ModernText@1.0.0
+                Properties:
+                  Text: ="MG"
+                  Font: ="'Inter', 'Segoe UI', sans-serif"
+                  FontWeight: =FontWeight.Bold
+                  Size: =22
+                  Color: =Brand.Yellow
+                  Width: =72                # 44 wrapped "MG" onto a second line in the live Studio (23 Nov 2026)
+                  Height: =40
+            - lblAppName:
+                Control: ModernText@1.0.0
+                Properties:
+                  Text: ="Contoso Buy"
+                  FontWeight: =FontWeight.Semibold
+                  Size: =18
+                  Color: =Brand.White
+                  Width: =140
+                  Height: =40
+            - lblBuild:
+                Control: ModernText@1.0.0
+                Properties:
+                  Text: ="an MG Lab build"
+                  Size: =13
+                  Color: =Brand.Muted
+                  Visible: =HomeScreen.Size >= ScreenSize.Medium
+                  FillPortions: =1
+                  Height: =40
+            - btnRefresh:
+                Control: ModernButton@1.0.0
+                Properties:
+                  Text: ="Refresh"
+                  Icon: ="ArrowClockwise"
+                  Layout: =ButtonLayout.IconOnly
+                  Appearance: =ButtonAppearance.Subtle
+                  Color: =Brand.White
+                  AccessibleLabel: ="Refresh my requests"
+                  OnSelect: =Set(isRefreshing, true); Refresh('Purchase requests'); Set(isRefreshing, false)
+                  Width: =44
+                  Height: =44
+            - btnNewRequest:                 # added in part 3B: the way into the catalog
+                Control: ModernButton@1.0.0
+                Properties:
+                  Text: ="New request"
+                  Icon: ="Add"
+                  Appearance: =ButtonAppearance.Primary
+                  BasePaletteColor: =Brand.Yellow
+                  Color: =Brand.Navy
+                  AccessibleLabel: ="Start a new request"
+                  OnSelect: =Navigate(CatalogScreen, ScreenTransition.Cover)
+                  Width: =150
+                  Height: =44
+      - conBody:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =If(HomeScreen.Size >= ScreenSize.Medium, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+            LayoutGap: =16
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =16
+            PaddingBottom: =16
+            X: =0
+            Y: =HeaderHeight
+            Width: =Parent.Width
+            Height: =Parent.Height - HeaderHeight
+          Children:
+            - conList:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutAlignItems: =LayoutAlignItems.Stretch   # without it the children keep their own width (live Studio)
+                  LayoutGap: =12
+                  FillPortions: =2
+                Children:
+                  - lblGreeting:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Text: |-
+                          ="Hello " & First(Split(CurrentUser.'Full Name', " ")).Value & ". " &
+                          OpenCount & " open, " & WaitingCount & " waiting for approval."
+                        Size: =16
+                        FontWeight: =FontWeight.Semibold
+                        Color: =Brand.Navy
+                        Height: =40
+                  - txtSearch:
+                      Control: ModernTextInput@1.0.0
+                      Properties:
+                        Placeholder: ="Search number or title"
+                        Type: =TextInputType.Search
+                        TriggerOutput: =TriggerOutput.Delayed
+                        AccessibleLabel: ="Search my requests by number or title"
+                        Height: =44
+                  - tabStatus:
+                      Control: ModernTabList@1.0.0
+                      Properties:
+                        Items: =["Open", "Approved", "Done", "All"]
+                        Default: |-
+                          =If(showAll, { Value: "All" }, { Value: "Open" })
+                        Appearance: =TabListAppearance.Transparent   # Tab list 1.0.2 in Studio (24 Nov 2026) has no Underline member
+                        Alignment: =LayoutDirection.Horizontal       # in 1.0.2 Alignment is the orientation; anything else renders vertical ("More tabs")
+                        AccessibleLabel: ="Filter my requests by status"
+                        Height: =48
+                  - lblRefreshing:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Text: ="Refreshing your requests..."
+                        Visible: =isRefreshing
+                        Color: =Brand.Navy
+                        Height: =If(Self.Visible, 32, 0)
+                  - galRequests:
+                      Control: Gallery
+                      Properties:
+                        Items: |-
+                          =SortByColumns(
+                              Filter(MyRequests,
+                                  cpr_status in TabStatuses &&
+                                  (StartsWith(cpr_requestnumber, txtSearch.Text) || StartsWith(cpr_title, txtSearch.Text))),
+                              "createdon", SortOrder.Descending)
+                        AccessibleLabel: ="My purchase requests"
+                        Visible: =!IsEmpty(Self.AllItems)
+                        TemplateSize: =96
+                        TemplatePadding: =4
+                        FillPortions: =1
+                      Children:
+                        - lblNumber:
+                            Control: ModernText@1.0.0
+                            Properties:
+                              Text: =ThisItem.'Request number'
+                              Font: ="'JetBrains Mono', Consolas, monospace"
+                              FontWeight: =FontWeight.Semibold
+                              Color: =Brand.Navy
+                              X: =16
+                              Y: =8
+                              Width: =160
+                              Height: =32           # modern Text needs 32 for 14 pt, or it shows a scroll bar
+                        - lblTitle:
+                            Control: ModernText@1.0.0
+                            Properties:
+                              Text: =ThisItem.Title
+                              Wrap: =false
+                              Color: =Brand.Navy
+                              X: =16
+                              Y: =38
+                              Width: =Parent.TemplateWidth - 176
+                              Height: =28
+                        - lblMeta:
+                            Control: ModernText@1.0.0
+                            Properties:
+                              Text: |-
+                                =Money(ThisItem.Total) & " · needed by " &
+                                Text(ThisItem.'Needed by', "d mmm yyyy", "en-GB")
+                              Size: =13
+                              Color: =ColorValue("#4B5563")
+                              X: =16
+                              Y: =64
+                              Width: =Parent.TemplateWidth - 176
+                              Height: =28
+                        - badStatus:
+                            Control: ModernBadge@1.0.0
+                            Properties:
+                              Content: =Text(ThisItem.cpr_status)
+                              Fill: =StatusFill(Text(ThisItem.cpr_status))
+                              Color: =StatusText(Text(ThisItem.cpr_status))
+                              Shape: =BadgeShape.Rounded
+                              AccessibleLabel: ="Status " & Text(ThisItem.cpr_status)
+                              X: =Parent.TemplateWidth - 152
+                              Y: =12
+                              Width: =140
+                              Height: =32
+                  - conEmpty:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =8
+                        Visible: =IsEmpty(galRequests.AllItems) && !isRefreshing
+                        FillPortions: =1
+                      Children:
+                        - lblEmpty:
+                            Control: ModernText@1.0.0
+                            Properties:
+                              Text: |-
+                                =If(IsBlank(txtSearch.Text),
+                                    "No " & Lower(tabStatus.Selected.Value) & " requests yet.",
+                                    "Nothing matches """ & txtSearch.Text & """ in " & tabStatus.Selected.Value & ".")
+                              Color: =Brand.Navy
+                              Height: =40
+                        - btnClearFilters:
+                            Control: ModernButton@1.0.0
+                            Properties:
+                              Text: ="Show all my requests"
+                              Appearance: =ButtonAppearance.Primary
+                              BasePaletteColor: =Brand.Yellow
+                              Color: =Brand.Navy
+                              AccessibleLabel: ="Clear the search and show all my requests"
+                              OnSelect: =Reset(txtSearch); Set(showAll, true); Reset(tabStatus)
+                              Height: =44
+            - conBudget:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutGap: =6
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  PaddingTop: =16
+                  Fill: =Brand.Panel
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
+                  Visible: =!IsBlank(MyCostCentre)
+                  FillPortions: =1
+                  Height: =148
+                Children:
+                  - lblBudgetTitle:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Text: ="Budget · " & MyCostCentre.Code
+                        Color: =Brand.Muted
+                        Height: =28
+                  - lblBudgetRemaining:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Text: =Money(MyCostCentre.Remaining) & " left"
+                        Size: =24
+                        FontWeight: =FontWeight.Bold
+                        Color: =If(MyCostCentre.Remaining < 0, ColorValue("#F87171"), Brand.Yellow)
+                        Height: =40
+                  - lblBudgetOf:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Text: ="of " & Money(MyCostCentre.'Annual budget') & " for " & MyCostCentre.Name
+                        Color: =Brand.White
+                        Height: =28

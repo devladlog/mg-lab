@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+option csharp_namespace = "Contoso.Dispatch.Grpc";
+
+package dispatch.v1;
+
+import "google/api/annotations.proto";
+
+// Field technicians and their tickets: unary, server streaming, and a slow call for deadlines.
+service Dispatch {
+  rpc GetTicket (TicketRequest) returns (Ticket) {
+    option (google.api.http) = { get: "/v1/tickets/{id}" };
+  }
+  rpc WatchRegion (RegionRequest) returns (stream TicketEvent);
+  rpc BuildReport (ReportRequest) returns (Report);
+}
+
+message TicketRequest {
+  int32 id = 1;
+}
+
+message Ticket {
+  int32 id = 1;
+  string title = 2;
+  string region = 3;
+  string technician = 4;
+  Priority priority = 5;
+}
+
+enum Priority {
+  PRIORITY_UNSPECIFIED = 0;
+  PRIORITY_LOW = 1;
+  PRIORITY_NORMAL = 2;
+  PRIORITY_HIGH = 3;
+}
+
+message RegionRequest {
+  string region = 1;
+  int32 count = 2;
+}
+
+message TicketEvent {
+  int32 sequence = 1;
+  int32 ticket_id = 2;
+  string status = 3;
+}
+
+message ReportRequest {
+  string region = 1;
+  int32 work_ms = 2;
+}
+
+message Report {
+  string region = 1;
+  int32 open_tickets = 2;
+}

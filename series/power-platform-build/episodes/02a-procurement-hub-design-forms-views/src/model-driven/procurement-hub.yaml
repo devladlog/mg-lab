@@ -1,0 +1,183 @@
+# Procurement Hub (an MG Lab build): the buyer's model-driven app, part 2A of DEVLADLOG Power Platform Build.
+# This file is the design: what the app designer, the form designer and the view designer are told on camera, written down
+# so it can be reviewed and tested before anyone records. Column names are logical names from the shared ContosoProcure
+# schema (src/schema, a byte-identical copy of series/power-platform-build/solution/schema). build_hub.py turns the views
+# into FetchXML and the theme into the web resource XML; tests/python checks this file against the schema and the brand.
+app:
+  name: Procurement Hub
+  uniqueName: cpr_ProcurementHub
+  description: Purchase requests, sourcing, vendors and budgets for the Contoso Facilities Group procurement team.
+  # App designer > Navigation > ... > Settings (Learn: app designer overview). Areas must be enabled for five areas.
+  navigation: {showHome: true, showRecent: true, showPinned: true, collapsibleGroups: true, enableAreas: true}
+  areas:
+    - area: Requests
+      groups:
+        - group: Requests
+          pages:
+            - {table: cpr_purchaserequest, title: Purchase requests}
+            - {table: cpr_approvallog, title: Approval log}
+    - area: Sourcing
+      groups:
+        - group: Sourcing
+          pages:
+            - {table: cpr_rfq, title: RFQs}
+            - {table: cpr_quote, title: Quotes}
+            - {table: cpr_purchaseorder, title: Purchase orders}
+    - area: Vendors
+      groups:
+        - group: Vendors
+          pages:
+            - {table: account, title: Vendors}
+            - {table: contact, title: Supplier contacts}
+    - area: Finance
+      groups:
+        - group: Budgets and invoices
+          pages:
+            - {table: cpr_costcentre, title: Cost centres}
+            - {table: cpr_supplierinvoice, title: Supplier invoices}
+    - area: Setup
+      groups:
+        - group: Reference data
+          pages:
+            - {table: cpr_catalogitem, title: Catalog items}
+            - {table: cpr_department, title: Departments}
+
+# Design chapter. Modern theme for model-driven apps (Learn: use modern themes in model-driven apps): an XML web resource with a
+# CustomTheme element, pointed to by the setting "Custom theme definition", plus an image web resource for the header logo
+# (recommended 156 x 48 pixels). The setting applies to every model-driven app with the New look in the environment.
+theme:
+  webResource: {name: cpr_mgtheme, displayName: MG Lab theme, type: Data (XML), file: ../webresources/cpr_mgtheme.xml}
+  logo: {name: cpr_mglogo, displayName: MG Lab wordmark, type: Vector format (SVG), file: ../webresources/cpr_mglogo.svg, width: 156, height: 48}
+  basePaletteColor: "#3B82F6"
+  font: "Inter, 'Segoe UI', sans-serif"
+  logoTooltip: Procurement Hub, an MG Lab build
+  appHeader:
+    background: "#080814"
+    foreground: "#FFFFFF"
+    backgroundHover: "#0D0E1C"
+    foregroundHover: "#FFD600"
+    backgroundPressed: "#01040F"
+    foregroundPressed: "#FFD600"
+    backgroundSelected: "#0D0E1C"
+    foregroundSelected: "#FFD600"
+
+# Choice colours: set with the colour picker next to each label in the choice editor (Learn: create a choice). They show in
+# charts and, once "Enable OptionSet colors" is on in the Power Apps grid control, as cell backgrounds in grids. Values are the
+# status backgrounds of the shared brand file, so Jordan's grid and Alex's canvas chips agree.
+choiceColours:
+  cpr_purchaserequest.cpr_status: {source: brand.yaml status bg}
+
+forms:
+  cpr_purchaserequest:
+    main:
+      name: Purchase request
+      header: [cpr_status, cpr_total, cpr_costcentreid, ownerid]
+      tabs:
+        - name: summary
+          label: Summary
+          sections:
+            - {name: request, label: Request, fields: [cpr_title, cpr_requestnumber, cpr_category, cpr_priority, cpr_neededby, cpr_solesource]}
+            - {name: budget, label: Budget, fields: [cpr_departmentid, cpr_costcentreid, cpr_site],
+               quickView: {lookup: cpr_costcentreid, form: Budget at a glance}}
+            - {name: why, label: Justification, fields: [cpr_justification, cpr_requestedby, cpr_revision, cpr_submittedon]}
+        - name: lines
+          label: Lines
+          sections:
+            - name: lines
+              label: Lines
+              subgrid: {name: subgrid_lines, table: cpr_purchaserequestline, relationship: cpr_PurchaseRequest_cpr_PurchaseRequestId_cpr_PurchaseRequestLine, view: Lines of a request,
+                        control: Power Apps grid control, enableEditing: true, enableAggregation: true, maxRows: 10}
+        - name: approvals
+          label: Approvals
+          sections:
+            - name: approvals
+              label: Approval log
+              subgrid: {name: subgrid_approvals, table: cpr_approvallog, relationship: cpr_purchaserequest_approvallog, view: Approvals of a request,
+                        control: Power Apps grid control, enableEditing: false, maxRows: 10}
+        - name: documents
+          label: Documents
+          sections:
+            - {name: timeline, label: Notes and quotes, timeline: true}
+  account:
+    main:
+      name: Vendor
+      header: [cpr_onboardingstatus, cpr_riskrating, cpr_blocked]
+      tabs:
+        - name: vendor
+          label: Vendor
+          sections:
+            - {name: company, label: Company, fields: [name, cpr_taxid, telephone1, emailaddress1, address1_city]}
+            - {name: terms, label: Terms and categories, fields: [cpr_paymenttermsdays, cpr_categories]}
+            - {name: bank, label: Bank details, fields: [cpr_iban]}   # visible to every reader of the form: secured in part 10A
+    quickCreate:
+      name: New vendor
+      enableQuickCreate: true
+      fields: [name, cpr_taxid, cpr_onboardingstatus, cpr_paymenttermsdays, emailaddress1]
+  cpr_catalogitem:
+    quickCreate:
+      name: New catalog item
+      enableQuickCreate: true
+      fields: [cpr_name, cpr_sku, cpr_category, cpr_unitprice, cpr_unit, cpr_preferredvendorid]
+  cpr_costcentre:
+    quickView:
+      name: Budget at a glance
+      fields: [cpr_code, cpr_annualbudget, cpr_committed, cpr_remaining]
+
+# Form order (Learn: assign form order): the Purchase request form above is first for everyone; the quick create form that is
+# first in the order is the one everyone gets.
+formOrder:
+  cpr_purchaserequest: [Purchase request]
+  account: [Vendor]
+
+views:
+  - name: In procurement
+    table: cpr_purchaserequest
+    default: true
+    columns: [[cpr_requestnumber, 120], [cpr_title, 260], [cpr_status, 150], [cpr_total, 110], [cpr_neededby, 110], [cpr_costcentreid, 160], [ownerid, 150]]
+    filter: [[cpr_status, in, [Approved, Sourcing, Ordered, Partially received]]]
+    orderBy: [cpr_neededby, asc]
+  - name: Awaiting sourcing
+    table: cpr_purchaserequest
+    columns: [[cpr_requestnumber, 120], [cpr_title, 260], [cpr_category, 150], [cpr_total, 110], [cpr_neededby, 110], [ownerid, 150]]
+    filter: [[cpr_status, eq, Approved]]
+    orderBy: [cpr_neededby, asc]
+  - name: Overdue
+    table: cpr_purchaserequest
+    columns: [[cpr_requestnumber, 120], [cpr_title, 260], [cpr_status, 150], [cpr_neededby, 110], [cpr_total, 110], [ownerid, 150]]
+    filter: [[cpr_neededby, olderthan-x-days, 1], [cpr_status, not-in, [Received, Closed, Cancelled, Rejected]]]
+    orderBy: [cpr_neededby, asc]
+  - name: Lines of a request
+    table: cpr_purchaserequestline
+    columns: [[cpr_lineno, 60], [cpr_name, 240], [cpr_catalogitemid, 180], [cpr_quantity, 90], [cpr_unitprice, 100], [cpr_linetotal, 110], [cpr_receivedquantity, 100]]
+    orderBy: [cpr_lineno, asc]
+  - name: Approvals of a request
+    table: cpr_approvallog
+    columns: [[cpr_stage, 110], [cpr_outcome, 110], [cpr_approvername, 150], [cpr_decidedon, 150], [cpr_comments, 260]]
+    orderBy: [cpr_decidedon, desc]
+  - name: Over budget
+    table: cpr_costcentre
+    columns: [[cpr_code, 110], [cpr_name, 200], [cpr_annualbudget, 120], [cpr_committed, 120], [cpr_remaining, 120]]
+    # Remaining is a formula column. Learn lists filtering on formula columns as a query anti-pattern (computed per row): fine for
+    # 24 cost centres, and the reason the requests views above never filter on a computed column.
+    filter: [[cpr_remaining, lt, 0]]
+    orderBy: [cpr_code, asc]
+  - name: Active vendors
+    table: account
+    columns: [[name, 220], [cpr_taxid, 120], [cpr_riskrating, 110], [cpr_paymenttermsdays, 110], [address1_city, 120]]
+    filter: [[cpr_onboardingstatus, eq, Active], [cpr_blocked, eq, false]]
+    orderBy: [name, asc]
+
+# Power Apps grid control on every view of the Purchase request table (classic solution explorer > Entities > Purchase request
+# > Controls; Learn: Power Apps grid control). Read-only here; the editable grid is the Lines subgrid on the form.
+tableGrid:
+  cpr_purchaserequest: {control: Power Apps grid control, enableEditing: false, enableOptionSetColors: true, enableGrouping: true}
+
+# Gotcha: a field that is hidden on a form, or simply left off it, is still readable by anyone with read access.
+gotcha:
+  webApiCheck: "/api/data/v9.2/accounts?$select=name,cpr_iban&$filter=cpr_onboardingstatus eq 726060001&$top=3"
+  fix: column security on cpr_iban with a field security profile for Finance (part 10A)
+
+# Standard columns of account and the system columns used above (not in the shared schema, which lists custom columns only).
+standardColumns:
+  account: {name: Account Name, telephone1: Main Phone, emailaddress1: Email, address1_city: "Address 1: City", ownerid: Owner}
+  all: {ownerid: Owner, createdon: Created On}

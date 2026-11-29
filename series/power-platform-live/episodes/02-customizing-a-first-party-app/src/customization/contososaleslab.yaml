@@ -1,0 +1,65 @@
+# PPL-02: everything the episode customizes in Sales Hub, in one place. The takes build it by hand in the maker
+# portal; src/scripts/ppl02_state.py compares the environment with this file; src/customization/build_view.py
+# generates the view's FetchXML and layout from it (tested). Names the portal generates (relationship schema names,
+# choice values from the publisher's choice value prefix, the form's tab id) are NOT fixed here: they are written
+# into the episode notes after the take, the lesson from the build-along parts 1A and 1B. The values read from the
+# Sales Trial on 24 Nov 2026 are in generated-names.yaml (a record of one environment, not an input).
+publisher:
+  displayName: Contoso Sales Lab
+  uniqueName: contososaleslab
+  prefix: csl
+  choiceValuePrefix: generated          # the portal proposes it from the prefix; recorded after the take
+solution:
+  displayName: Contoso Sales Lab
+  uniqueName: ContosoSalesLab
+  version: 1.0.0.0
+existingTables:
+  - logicalName: opportunity
+    addedWith: no objects               # then only the new columns, the main form, the view and the chart
+newColumns:
+  opportunity:
+    - {logicalName: csl_deliveryregion, displayName: Delivery region, type: choice, options: [North, Centre, Lisbon, South, Islands]}
+    - {logicalName: csl_pilotrequired, displayName: Pilot required, type: yesno, default: false}
+    - {logicalName: csl_installationdate, displayName: Installation date, type: dateonly}
+newTables:
+  - logicalName: csl_sitevisit
+    displayName: Site visit
+    pluralName: Site visits
+    ownership: user
+    primaryColumn: {logicalName: csl_name, displayName: Visit title}
+    mainFormFields: [csl_name, csl_visitdate, csl_outcome, csl_opportunity, csl_notes]   # not added by the portal; added before result-visit
+    columns:
+      - {logicalName: csl_visitdate, displayName: Visit date, type: datetime, required: true}
+      - {logicalName: csl_outcome, displayName: Outcome, type: choice, options: [Planned, Done, Cancelled]}
+      - {logicalName: csl_notes, displayName: Notes, type: multiline}
+      - {logicalName: csl_opportunity, displayName: Opportunity, type: lookup, target: opportunity, relationship: generated}
+form:
+  table: opportunity
+  form: Opportunity                     # the main form Sales Hub uses (recorded 24 Nov 2026)
+  newTab:
+    label: Delivery
+    sections:
+      - {label: Delivery details, columns: [csl_deliveryregion, csl_pilotrequired, csl_installationdate]}
+      - {label: Site visits, subgrid: {table: csl_sitevisit, view: Active Site visits}}
+      - {label: Customer contact, quickView: {lookup: parentcontactid, form: Contact Quick Form}}
+view:
+  table: opportunity
+  name: Open opportunities by delivery region
+  fileName: open-opportunities-by-delivery-region.xml
+  columns: [name, parentaccountid, csl_deliveryregion, estimatedvalue, estimatedclosedate, ownerid]
+  filter: {attribute: statecode, operator: eq, value: 0}
+  orderBy: [{attribute: csl_deliveryregion}, {attribute: estimatedclosedate}]
+chart:
+  table: opportunity
+  name: Pipeline by delivery region
+  type: column
+  series: {column: estimatedvalue, aggregate: sum}
+  category: csl_deliveryregion
+app:
+  name: Sales Hub
+  addPage: {type: Dataverse table, table: csl_sitevisit, group: Sales}   # lands at the bottom of the group
+businessProcessFlow:
+  name: Lead to Opportunity Sales Process
+  stage: Develop
+  newStep: {displayName: Delivery region, column: csl_deliveryregion, required: false}
+  # The trial's sample opportunities run the opportunity-only "Sales Process"; the step shows on deals created by qualifying a lead.

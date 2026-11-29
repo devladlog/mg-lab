@@ -1,0 +1,169 @@
+# Contoso Buy (an MG Lab build), Power Platform Build part 3B: the request wizard.
+# Part 3A built the app, the MG theme and the home screen (HomeScreen). This part adds two screens:
+#   CatalogScreen   pick items from the catalog into a cart (a local collection called cart)
+#   RequestScreen   the cart, the request details, the checks, Save draft and Submit
+# Only the App.Formulas lines that 3B adds or uses are listed here; Brand, HeaderHeight, CurrentUser and Money are the
+# 3A definitions, repeated so this part's tests run on their own. HomeScreen itself lives in part 3A's source.
+#
+# Data model: the shared ContosoProcure schema (series/power-platform-build/solution/schema, copied byte for byte into
+# src/schema). Names that matter here:
+#   Purchase requests       Title (primary), Request number (autonumber PR-00001), cpr_status, Cost centre, Department,
+#                           Site, Needed by, Justification, Priority, Category (global choice "Purchase category"),
+#                           Sole source, Requested by, Revision, Submitted on. The requester is the row's owner.
+#   Purchase request lines  Item (primary), Purchase request (parental lookup), Catalog item, Quantity, Unit price.
+#                           Line total is a Dataverse formula column, so the app never writes it.
+# The status column is addressed by its logical name, cpr_status: its display name "Status" is also the display name of
+# the system Status (statecode) column.
+#
+# Rules live in App.Formulas so the screens stay thin:
+#   Settings     the two thresholds come from the solution's environment variables (Dataverse tables Environment
+#                Variable Definitions and Environment Variable Values), never typed into the app
+#   Pure UDFs    NeededByProblem, JustificationProblem, ValidateRequest, BudgetNote, ApprovalNote, DuplicateNote:
+#                no side effects, unit tested on the open-source Power Fx interpreter
+#   Behavior     SaveRequest and SubmitRequest: the only two writes. Header first (as a Draft), then one Patch per line
+#                (ForAll), then the status change to Submitted, so the approval flow (part 4A) never sees a request without
+#                its lines. If any line fails, IfError removes the header; the parental relationship removes any line that
+#                did arrive.
+#   Live Studio (24 Nov 2026, part 3B takes): the header is written with Patch(..., Defaults(...)), because Collect returns the
+#                table, not the new row, and a behavior UDF that uses it fails at run time (ErrorKind 18, no message) although
+#                Studio shows no error. A behavior UDF also can't Set a global to a Dataverse record (same run-time error), so
+#                the request is passed to SubmitRequest by its id and the app keeps only lastRequestNumber. The planned line
+#                count after one Collect was dropped: CountIf over the lines table is not delegated, and CountRows(Filter(...))
+#                right after the write still came back short in the published app, so every save was rolled back. One Patch
+#                per line surfaces a failed line to IfError, which is the check the count stood in for.
+#                'Sole source' is a Dataverse Yes/No column: Power Fx sees it as a two-option choice, not a Boolean.
+App:
+  Properties:
+    StartScreen: =HomeScreen
+    SizeBreakpoints: =[600, 900, 1200]
+    MinScreenWidth: =320
+    MinScreenHeight: =560
+    Formulas: |-
+      =Brand = {
+          Navy: ColorValue("#080814"),
+          Panel: ColorValue("#0D0E1C"),
+          Yellow: ColorValue("#FFD600"),
+          Blue: ColorValue("#3B82F6"),
+          Muted: ColorValue("#BAC0D4"),
+          White: ColorValue("#FFFFFF"),
+          Surface: ColorValue("#F5F6FA"),
+          Danger: ColorValue("#B91C1C")
+      };
+      HeaderHeight = 64;
+      CurrentUser = LookUp(Users, 'Primary Email' = User().Email);
+      Money(amount: Number): Text = Text(amount, "#,##0") & " EUR";
+      ThreeQuoteSetting = LookUp('Environment Variable Definitions', 'Schema Name' = "cpr_ThreeQuoteThreshold");
+      FinanceSetting = LookUp('Environment Variable Definitions', 'Schema Name' = "cpr_FinanceThreshold");
+      ThreeQuoteThreshold = Value(Coalesce(
+          LookUp('Environment Variable Values',
+              'Environment Variable Definition'.'Environment Variable Definition' = ThreeQuoteSetting.'Environment Variable Definition').Value,
+          ThreeQuoteSetting.'Default Value'));
+      FinanceThreshold = Value(Coalesce(
+          LookUp('Environment Variable Values',
+              'Environment Variable Definition'.'Environment Variable Definition' = FinanceSetting.'Environment Variable Definition').Value,
+          FinanceSetting.'Default Value'));
+      ITCategories = ['Purchase category'.'IT hardware', 'Purchase category'.'Software and licences'];
+      RecentCutoff = DateAdd(Now(), -14, TimeUnit.Days);
+      MinJustification = 20;
+      SoleSourceJustification = 60;
+      CartTotal = Sum(cart, Quantity * UnitPrice);
+      CartCount = Sum(cart, Quantity);
+      NeededByProblem(neededBy: Date): Text = If(
+          IsBlank(neededBy), "Pick the date you need it by.",
+          neededBy < Today(), "The needed-by date is in the past.",
+          ""
+      );
+      JustificationProblem(justification: Text, total: Number, soleSource: Boolean): Text = If(
+          Len(Trim(justification)) < MinJustification, "Say why you need it (at least 20 characters).",
+          soleSource && total > ThreeQuoteThreshold && Len(Trim(justification)) < SoleSourceJustification,
+              "Above " & Money(ThreeQuoteThreshold) & " a sole-source request needs at least 60 characters of justification.",
+          ""
+      );
+      ValidateRequest(lineCount: Number, total: Number, hasCostCentre: Boolean, neededBy: Date, justification: Text, soleSource: Boolean): Text = If(
+          lineCount = 0, "Add at least one item to the cart.",
+          total <= 0, "The total must be more than zero.",
+          !hasCostCentre, "Pick the cost centre that pays for it.",
+          NeededByProblem(neededBy) <> "", NeededByProblem(neededBy),
+          JustificationProblem(justification, total, soleSource) <> "", JustificationProblem(justification, total, soleSource),
+          ""
+      );
+      RequestProblem = ValidateRequest(CountRows(cart), CartTotal, !IsBlank(cmbCostCentre.Selected), dpNeededBy.SelectedDate,
+          txtJustification.Text, tglSoleSource.Checked);
+      BudgetNote(total: Number, remaining: Number): Text = If(
+          IsBlank(remaining), "",
+          total > remaining, "Over budget by " & Money(total - remaining) & ": the cost centre has " & Money(remaining) & " left. You can still submit; your approvers will see it.",
+          ""
+      );
+      ApprovalNote(total: Number, soleSource: Boolean): Text =
+          If(total >= FinanceThreshold, "Your manager and Finance approve this (" & Money(FinanceThreshold) & " or more).", "Your manager approves this.") &
+          If(total > ThreeQuoteThreshold && !soleSource, " Procurement asks three suppliers for quotes.", "");
+      DuplicateNote(itemId: GUID, itemName: Text): Text = With(
+          {
+              last: First(SortByColumns(
+                  Filter('Purchase request lines',
+                      'Catalog item'.'Catalog item' = itemId && 'Created By'.User = CurrentUser.User && 'Created On' >= RecentCutoff),
+                  "createdon", SortOrder.Descending))
+          },
+          If(IsBlank(last), "", itemName & ": you asked for this on " & Text(last.'Created On', "d mmm") & " (" & last.'Purchase request'.'Request number' & ").")
+      );
+      SubmitRequest(requestId: GUID): Boolean = {
+          With(
+              { updated: Patch('Purchase requests', LookUp('Purchase requests', 'Purchase request' = requestId), { cpr_status: 'Status (Purchase requests)'.Submitted, 'Submitted on': Now() }) },
+              IfError(
+                  updated,
+                  Notify("Saved as a draft, but submitting failed: " & FirstError.Message, NotificationType.Error); false,
+                  Set(lastRequestNumber, updated.'Request number'); Clear(cart);
+                  Notify(updated.'Request number' & " is submitted for approval.", NotificationType.Success); true
+              )
+          )
+      };
+      SaveRequest(costCentreCode: Text, neededBy: Date, justification: Text, priority: Text, soleSource: Boolean, submit: Boolean): Boolean = {
+          With(
+              { centre: LookUp('Cost centres', Code = costCentreCode), biggest: First(Sort(cart, Quantity * UnitPrice, SortOrder.Descending)) },
+              With(
+                  { problem: ValidateRequest(CountRows(cart), CartTotal, !IsBlank(centre), neededBy, justification, soleSource) },
+                  If(
+                      problem <> "", Notify(problem, NotificationType.Warning); false,
+                      With(
+                          {
+                              header: Patch('Purchase requests', Defaults('Purchase requests'), {
+                                  Title: Left(biggest.Item & If(CountRows(cart) > 1, " and " & (CountRows(cart) - 1) & " more", ""), 200),
+                                  'Cost centre': centre,
+                                  Department: centre.Department,
+                                  Site: centre.Site,
+                                  'Needed by': neededBy,
+                                  Justification: Trim(justification),
+                                  Priority: Switch(priority, "Low", 'Priority (Purchase requests)'.Low, "High", 'Priority (Purchase requests)'.High,
+                                      "Urgent", 'Priority (Purchase requests)'.Urgent, 'Priority (Purchase requests)'.Normal),
+                                  Category: If(CountIf(cart, Category in ITCategories) > 0, First(Filter(cart, Category in ITCategories)).Category, biggest.Category),
+                                  'Sole source': If(soleSource, 'Sole source (Purchase requests)'.Yes, 'Sole source (Purchase requests)'.No),
+                                  'Requested by': CurrentUser.'Full Name',
+                                  Revision: 1,
+                                  cpr_status: 'Status (Purchase requests)'.Draft
+                              })
+                          },
+                          IfError(
+                              header,
+                              Notify("Couldn't save the request: " & FirstError.Message, NotificationType.Error); false,
+                              IfError(
+                                  ForAll(cart As line, Patch('Purchase request lines', Defaults('Purchase request lines'), {
+                                      Item: line.Item,
+                                      'Purchase request': header,
+                                      'Catalog item': LookUp('Catalog items', 'Catalog item' = line.ItemId),
+                                      Quantity: line.Quantity,
+                                      'Unit price': line.UnitPrice
+                                  })),
+                                  Remove('Purchase requests', header);
+                                  Notify("Couldn't save every line, so nothing was kept: " & FirstError.Message, NotificationType.Error); false,
+                                  Set(lastRequestNumber, header.'Request number');
+                                  If(
+                                      submit, SubmitRequest(header.'Purchase request'),
+                                      Clear(cart); Notify(header.'Request number' & " is saved as a draft.", NotificationType.Success); true
+                                  )
+                              )
+                          )
+                      )
+                  )
+              )
+          )
+      };

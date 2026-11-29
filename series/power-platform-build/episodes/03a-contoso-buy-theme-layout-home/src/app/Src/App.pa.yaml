@@ -1,0 +1,88 @@
+# Contoso Buy (an MG Lab build), Power Platform Build part 3A: the requester's canvas app, home screen only.
+# Parts 3B and 3C add the request wizard, details, receipt and publishing. Built in the ContosoProcure solution.
+#
+# App settings that pa.yaml doesn't hold (set them in Studio):
+#   Settings > Display:  Scale to fit OFF, Lock aspect ratio OFF, Lock orientation OFF (responsive layout)
+#   Settings > Updates:  New > Modern controls and themes ON (Learn: modern theming prerequisites)
+#   Settings > General:  Data row limit 500 (the default; Learn allows 1 to 10,000, and suggests 1 while testing)
+#   Themes pane:         custom theme "MG Lab", pasted from src/brand/mg-lab.theme.yaml (Add a theme > Paste theme)
+#
+# Rules live in App.Formulas, so every control stays thin:
+#   Brand            the MG colours as one record (same hex values as src/brand/brand.yaml, tested)
+#   CurrentUser      the signed-in person's row in the Users table
+#   MyRequests       requests I created (the requester owns the row): a delegable Filter every list on the screen builds on
+#   *Statuses        the status values behind each tab, compared with `in` (delegable for choices)
+#   StatusFill/Text  chip colours per status: the status table of brand.yaml, 4.5:1 contrast checked by the tests
+# The request number is a Dataverse autonumber (PR-00001), so the app never builds one.
+# Data model: the shared ContosoProcure schema (src/schema, a byte-identical copy of series/power-platform-build/solution).
+# The status column is addressed by its logical name, cpr_status: its display name "Status" is also the display name of
+# the system Status (statecode) column.
+App:
+  Properties:
+    StartScreen: =HomeScreen
+    SizeBreakpoints: =[600, 900, 1200]
+    MinScreenWidth: =320
+    MinScreenHeight: =560
+    Formulas: |-
+      =Brand = {
+          Navy: ColorValue("#080814"),
+          Panel: ColorValue("#0D0E1C"),
+          Yellow: ColorValue("#FFD600"),
+          Blue: ColorValue("#3B82F6"),
+          Muted: ColorValue("#BAC0D4"),
+          White: ColorValue("#FFFFFF"),
+          Surface: ColorValue("#F5F6FA"),
+          Danger: ColorValue("#B91C1C")
+      };
+      HeaderHeight = 64;
+      CurrentUser = LookUp(Users, 'Primary Email' = User().Email);
+      MyRequests = Filter('Purchase requests', 'Created By'.User = CurrentUser.User);
+      OpenStatuses = [
+          'Status (Purchase requests)'.Draft,
+          'Status (Purchase requests)'.Submitted,
+          'Status (Purchase requests)'.'Manager approval',
+          'Status (Purchase requests)'.'Finance approval',
+          'Status (Purchase requests)'.Rejected
+      ];
+      ApprovedStatuses = [
+          'Status (Purchase requests)'.Approved,
+          'Status (Purchase requests)'.Sourcing,
+          'Status (Purchase requests)'.Ordered,
+          'Status (Purchase requests)'.'Partially received'
+      ];
+      DoneStatuses = [
+          'Status (Purchase requests)'.Received,
+          'Status (Purchase requests)'.Closed,
+          'Status (Purchase requests)'.Cancelled
+      ];
+      OpenCount = CountIf(MyRequests, cpr_status in OpenStatuses);
+      WaitingCount = CountIf(MyRequests, cpr_status in [
+          'Status (Purchase requests)'.Submitted,
+          'Status (Purchase requests)'.'Manager approval',
+          'Status (Purchase requests)'.'Finance approval'
+      ]);
+      LatestRequest = First(SortByColumns(MyRequests, "createdon", SortOrder.Descending));
+      MyCostCentre = LatestRequest.'Cost centre';
+      StatusFill(status: Text): Color = Switch(status,
+          "Draft", Brand.Muted,
+          "Closed", Brand.Muted,
+          "Submitted", ColorValue("#60A5FA"),
+          "Sourcing", ColorValue("#60A5FA"),
+          "Manager approval", Brand.Yellow,
+          "Finance approval", Brand.Yellow,
+          "Partially received", Brand.Yellow,
+          "Approved", ColorValue("#4ADE80"),
+          "Received", ColorValue("#4ADE80"),
+          "Rejected", ColorValue("#F87171"),
+          "Ordered", ColorValue("#BFDBFE"),
+          "Cancelled", ColorValue("#D1D5DB"),
+          Brand.Muted
+      );
+      StatusText(status: Text): Color = Brand.Navy;
+      Money(amount: Number): Text = Text(amount, "#,##0") & " EUR";
+      TabStatuses = Switch(tabStatus.Selected.Value,
+          "Open", OpenStatuses,
+          "Approved", ApprovedStatuses,
+          "Done", DoneStatuses,
+          Table(OpenStatuses, ApprovedStatuses, DoneStatuses)
+      );

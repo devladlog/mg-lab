@@ -1,0 +1,185 @@
+{
+  "about": "Contoso Procure (an MG Lab build): the one Dataverse model every part of DEVLADLOG Power Platform Build uses. Fictional company, fictional data. part = the episode part that creates the component; manual = created by hand on camera (the provisioning script skips it unless --include-manual).",
+  "solution": {"uniqueName": "ContosoProcure", "displayName": "Contoso Procure", "version": "1.0.0.0", "part": "1a", "manual": true},
+  "publisher": {"uniqueName": "ContosoFacilitiesGroup", "displayName": "Contoso Facilities Group", "prefix": "cpr", "optionValuePrefix": 72606, "part": "1a", "manual": true},
+  "environmentVariables": [
+    {"schemaName": "cpr_FinanceThreshold", "displayName": "Finance threshold", "type": "Number", "default": "10000", "description": "Requests at or above this total (EUR) also need Finance approval.", "part": "1a", "manual": true},
+    {"schemaName": "cpr_ThreeQuoteThreshold", "displayName": "Three quote threshold", "type": "Number", "default": "2500", "description": "Above this total (EUR) three quotes or a sole-source justification are required.", "part": "1a", "manual": true},
+    {"schemaName": "cpr_PriceTolerancePct", "displayName": "Price tolerance percent", "type": "Number", "default": "2", "description": "Invoice price variance allowed by the three-way match, in percent.", "part": "1a", "manual": true},
+    {"schemaName": "cpr_PortalBaseUrl", "displayName": "Portal base URL", "type": "String", "default": "", "description": "Supplier portal address in this environment. Set per environment.", "part": "1a", "manual": false},
+    {"schemaName": "cpr_ProcurementTeamsChannel", "displayName": "Procurement Teams channel", "type": "String", "default": "", "description": "Teams channel for procurement notifications. Set per environment.", "part": "1a", "manual": false},
+    {"schemaName": "cpr_FinanceApprover", "displayName": "Finance approver", "type": "String", "default": "", "description": "E-mail of the person who approves requests at or above the Finance threshold. No default: set per environment.", "part": "4a", "manual": true},
+    {"schemaName": "cpr_ITReviewer", "displayName": "IT reviewer", "type": "String", "default": "", "description": "E-mail of the person who reviews requests in the IT hardware and Software and licences categories. No default: set per environment.", "part": "4a", "manual": true}
+  ],
+  "globalChoices": [
+    {"name": "cpr_category", "displayName": "Purchase category", "part": "1b", "manual": false, "options": [
+      ["Facilities maintenance", 726060000], ["Cleaning supplies", 726060001], ["Safety and PPE", 726060002],
+      ["IT hardware", 726060003], ["Software and licences", 726060004], ["Office supplies", 726060005],
+      ["Tools and equipment", 726060006], ["Vehicles and fleet", 726060007], ["Professional services", 726060008]]},
+    {"name": "cpr_site", "displayName": "Site", "part": "1a", "manual": true, "options": [["Lisbon", 726060000], ["Porto", 726060001], ["Central", 726060002]]}
+  ],
+  "tables": [
+    {"logicalName": "cpr_department", "schemaName": "cpr_Department", "displayName": "Department", "pluralName": "Departments", "ownership": "OrgOwned", "part": "1a", "manual": true,
+     "description": "A department of Contoso Facilities Group. Every cost centre belongs to one department.",
+     "primary": {"logicalName": "cpr_name", "displayName": "Name", "maxLength": 100},
+     "columns": [
+       {"logicalName": "cpr_code", "displayName": "Code", "type": "text", "maxLength": 10, "required": true, "part": "1a", "manual": true}
+     ]},
+    {"logicalName": "cpr_costcentre", "schemaName": "cpr_CostCentre", "displayName": "Cost centre", "pluralName": "Cost centres", "ownership": "OrgOwned", "part": "1a", "manual": true,
+     "description": "A budget holder. Approved requests commit money against the annual budget of their cost centre.",
+     "primary": {"logicalName": "cpr_name", "displayName": "Name", "maxLength": 100},
+     "columns": [
+       {"logicalName": "cpr_code", "displayName": "Code", "type": "text", "maxLength": 20, "required": true, "part": "1a", "manual": true},
+       {"logicalName": "cpr_site", "displayName": "Site", "type": "choice", "globalChoice": "cpr_site", "part": "1a", "manual": true},
+       {"logicalName": "cpr_annualbudget", "displayName": "Annual budget", "type": "decimal", "precision": 2, "min": 0, "max": 100000000, "required": true, "part": "1a", "manual": true},
+       {"logicalName": "cpr_committed", "displayName": "Committed", "type": "rollup", "precision": 2, "source": "cpr_purchaserequest", "via": "cpr_PurchaseRequest_cpr_CostCentreId_cpr_CostCentre", "aggregate": "SUM", "sourceColumn": "cpr_committedamount", "part": "1b", "manual": true},
+       {"logicalName": "cpr_remaining", "displayName": "Remaining", "type": "formula", "resultType": "decimal", "expression": "'Annual budget' - Committed", "part": "1b", "manual": true}
+     ]},
+    {"logicalName": "cpr_catalogitem", "schemaName": "cpr_CatalogItem", "displayName": "Catalog item", "pluralName": "Catalog items", "ownership": "OrgOwned", "part": "1b", "manual": false,
+     "description": "Something staff can order from the catalog, with a list price and a preferred vendor.",
+     "primary": {"logicalName": "cpr_name", "displayName": "Name", "maxLength": 200},
+     "columns": [
+       {"logicalName": "cpr_sku", "displayName": "SKU", "type": "text", "maxLength": 20, "required": true, "part": "1b", "manual": false},
+       {"logicalName": "cpr_category", "displayName": "Category", "type": "choice", "globalChoice": "cpr_category", "required": true, "part": "1b", "manual": false},
+       {"logicalName": "cpr_unitprice", "displayName": "Unit price", "type": "decimal", "precision": 2, "min": 0, "max": 1000000, "required": true, "part": "1b", "manual": false},
+       {"logicalName": "cpr_unit", "displayName": "Unit", "type": "text", "maxLength": 20, "part": "1b", "manual": false},
+       {"logicalName": "cpr_active", "displayName": "Active", "type": "boolean", "default": true, "part": "1b", "manual": false}
+     ]},
+    {"logicalName": "cpr_purchaserequest", "schemaName": "cpr_PurchaseRequest", "displayName": "Purchase request", "pluralName": "Purchase requests", "ownership": "UserOwned", "part": "1b", "manual": true,
+     "description": "A request by a member of staff to buy one or more items, from draft to closed. Status shows where it is; Total is the sum of its lines.",
+     "primary": {"logicalName": "cpr_title", "displayName": "Title", "maxLength": 200},
+     "columns": [
+       {"logicalName": "cpr_requestnumber", "displayName": "Request number", "type": "autonumber", "format": "PR-{SEQNUM:5}", "part": "1b", "manual": true},
+       {"logicalName": "cpr_status", "displayName": "Status", "type": "choice", "default": 726060000, "required": true, "part": "1b", "manual": true, "options": [
+         ["Draft", 726060000], ["Submitted", 726060001], ["Manager approval", 726060002], ["Finance approval", 726060003],
+         ["Approved", 726060004], ["Rejected", 726060005], ["Sourcing", 726060006], ["Ordered", 726060007],
+         ["Partially received", 726060008], ["Received", 726060009], ["Closed", 726060010], ["Cancelled", 726060011]]},
+       {"logicalName": "cpr_category", "displayName": "Category", "type": "choice", "globalChoice": "cpr_category", "part": "1b", "manual": false},
+       {"logicalName": "cpr_priority", "displayName": "Priority", "type": "choice", "default": 726060001, "part": "1b", "manual": false, "options": [["Low", 726060000], ["Normal", 726060001], ["High", 726060002], ["Urgent", 726060003]]},
+       {"logicalName": "cpr_neededby", "displayName": "Needed by", "type": "date", "part": "1b", "manual": true},
+       {"logicalName": "cpr_justification", "displayName": "Justification", "type": "multiline", "maxLength": 4000, "part": "1b", "manual": true},
+       {"logicalName": "cpr_requestedby", "displayName": "Requested by", "type": "text", "maxLength": 100, "part": "1b", "manual": false},
+       {"logicalName": "cpr_site", "displayName": "Site", "type": "choice", "globalChoice": "cpr_site", "part": "1b", "manual": false},
+       {"logicalName": "cpr_revision", "displayName": "Revision", "type": "whole", "min": 1, "max": 99, "default": 1, "part": "1b", "manual": false},
+       {"logicalName": "cpr_solesource", "displayName": "Sole source", "type": "boolean", "default": false, "part": "1b", "manual": false},
+       {"logicalName": "cpr_submittedon", "displayName": "Submitted on", "type": "datetime", "part": "1b", "manual": false},
+       {"logicalName": "cpr_committedamount", "displayName": "Committed amount", "type": "decimal", "precision": 2, "min": 0, "max": 100000000, "part": "1b", "manual": true},
+       {"logicalName": "cpr_total", "displayName": "Total", "type": "rollup", "precision": 2, "source": "cpr_purchaserequestline", "via": "cpr_PurchaseRequest_cpr_PurchaseRequestId_cpr_PurchaseRequestLine", "aggregate": "SUM", "sourceColumn": "cpr_linetotal", "part": "1b", "manual": true},
+       {"logicalName": "cpr_legacyref", "displayName": "Legacy reference", "type": "text", "maxLength": 20, "part": "1b", "manual": false}
+     ]},
+    {"logicalName": "cpr_purchaserequestline", "schemaName": "cpr_PurchaseRequestLine", "displayName": "Purchase request line", "pluralName": "Purchase request lines", "ownership": "UserOwned", "part": "1b", "manual": true,
+     "description": "One item on a purchase request: a catalog item or free text, a quantity and a unit price. Line total = quantity times unit price.",
+     "primary": {"logicalName": "cpr_name", "displayName": "Item", "maxLength": 200},
+     "columns": [
+       {"logicalName": "cpr_quantity", "displayName": "Quantity", "type": "decimal", "precision": 2, "min": 0, "max": 100000, "required": true, "part": "1b", "manual": true},
+       {"logicalName": "cpr_unitprice", "displayName": "Unit price", "type": "decimal", "precision": 2, "min": 0, "max": 1000000, "required": true, "part": "1b", "manual": true},
+       {"logicalName": "cpr_linetotal", "displayName": "Line total", "type": "formula", "resultType": "decimal", "expression": "Quantity * 'Unit price'", "part": "1b", "manual": true},
+       {"logicalName": "cpr_receivedquantity", "displayName": "Received quantity", "type": "decimal", "precision": 2, "min": 0, "max": 100000, "part": "1b", "manual": false},
+       {"logicalName": "cpr_lineno", "displayName": "Line number", "type": "whole", "min": 1, "max": 999, "part": "1b", "manual": false},
+       {"logicalName": "cpr_legacyref", "displayName": "Legacy reference", "type": "text", "maxLength": 24, "part": "1b", "manual": false}
+     ]},
+    {"logicalName": "cpr_approvallog", "schemaName": "cpr_ApprovalLog", "displayName": "Approval log", "pluralName": "Approval logs", "ownership": "OrgOwned", "part": "1b", "manual": false,
+     "description": "One decision on a purchase request: who decided, at which stage, the outcome and the comments.",
+     "primary": {"logicalName": "cpr_name", "displayName": "Name", "maxLength": 200},
+     "columns": [
+       {"logicalName": "cpr_stage", "displayName": "Stage", "type": "choice", "part": "1b", "manual": false, "options": [["Manager", 726060000], ["Finance", 726060001], ["IT review", 726060002]]},
+       {"logicalName": "cpr_outcome", "displayName": "Outcome", "type": "choice", "part": "1b", "manual": false, "options": [["Approved", 726060000], ["Rejected", 726060001], ["Escalated", 726060002]]},
+       {"logicalName": "cpr_approvername", "displayName": "Approver", "type": "text", "maxLength": 100, "part": "1b", "manual": false},
+       {"logicalName": "cpr_comments", "displayName": "Comments", "type": "multiline", "maxLength": 2000, "part": "1b", "manual": false},
+       {"logicalName": "cpr_decidedon", "displayName": "Decided on", "type": "datetime", "part": "1b", "manual": false},
+       {"logicalName": "cpr_escalated", "displayName": "Escalated", "type": "boolean", "default": false, "part": "1b", "manual": false},
+       {"logicalName": "cpr_legacyref", "displayName": "Legacy reference", "type": "text", "maxLength": 24, "part": "1b", "manual": false}
+     ]},
+    {"logicalName": "cpr_rfq", "schemaName": "cpr_Rfq", "displayName": "RFQ", "pluralName": "RFQs", "ownership": "OrgOwned", "part": "1b", "manual": false,
+     "description": "A request for quotation sent to one vendor for one purchase request, with a deadline.",
+     "primary": {"logicalName": "cpr_name", "displayName": "Name", "maxLength": 200},
+     "columns": [
+       {"logicalName": "cpr_deadline", "displayName": "Deadline", "type": "datetime", "required": true, "part": "1b", "manual": false},
+       {"logicalName": "cpr_rfqstatus", "displayName": "RFQ status", "type": "choice", "part": "1b", "manual": false, "options": [["Open", 726060000], ["Quoted", 726060001], ["Closed", 726060002], ["Cancelled", 726060003]]},
+       {"logicalName": "cpr_legacyref", "displayName": "Legacy reference", "type": "text", "maxLength": 24, "part": "1b", "manual": false}
+     ]},
+    {"logicalName": "cpr_quote", "schemaName": "cpr_Quote", "displayName": "Quote", "pluralName": "Quotes", "ownership": "OrgOwned", "part": "1b", "manual": true,
+     "description": "A vendor's answer to an RFQ: total price, lead time, validity and the quote document.",
+     "primary": {"logicalName": "cpr_name", "displayName": "Name", "maxLength": 200},
+     "columns": [
+       {"logicalName": "cpr_quotetotal", "displayName": "Quote total", "type": "decimal", "precision": 2, "min": 0, "max": 100000000, "required": true, "part": "1b", "manual": true},
+       {"logicalName": "cpr_leadtimedays", "displayName": "Lead time days", "type": "whole", "min": 0, "max": 365, "part": "1b", "manual": true},
+       {"logicalName": "cpr_validuntil", "displayName": "Valid until", "type": "date", "part": "1b", "manual": true},
+       {"logicalName": "cpr_quotedocument", "displayName": "Quote document", "type": "file", "maxSizeKB": 10240, "part": "1b", "manual": true},
+       {"logicalName": "cpr_selected", "displayName": "Selected", "type": "boolean", "default": false, "part": "1b", "manual": true},
+       {"logicalName": "cpr_legacyref", "displayName": "Legacy reference", "type": "text", "maxLength": 24, "part": "1b", "manual": true}
+     ]},
+    {"logicalName": "cpr_purchaseorder", "schemaName": "cpr_PurchaseOrder", "displayName": "Purchase order", "pluralName": "Purchase orders", "ownership": "OrgOwned", "part": "1b", "manual": false,
+     "description": "The order sent to the selected vendor for an approved request, with its PDF and the vendor's acknowledgement.",
+     "primary": {"logicalName": "cpr_name", "displayName": "Name", "maxLength": 200},
+     "columns": [
+       {"logicalName": "cpr_ponumber", "displayName": "PO number", "type": "autonumber", "format": "PO-{SEQNUM:5}", "part": "1b", "manual": false},
+       {"logicalName": "cpr_pototal", "displayName": "PO total", "type": "decimal", "precision": 2, "min": 0, "max": 100000000, "required": true, "part": "1b", "manual": false},
+       {"logicalName": "cpr_acknowledgedon", "displayName": "Acknowledged on", "type": "datetime", "part": "1b", "manual": false},
+       {"logicalName": "cpr_podocument", "displayName": "PO document", "type": "file", "maxSizeKB": 10240, "part": "1b", "manual": false},
+       {"logicalName": "cpr_legacyref", "displayName": "Legacy reference", "type": "text", "maxLength": 24, "part": "1b", "manual": false}
+     ]},
+    {"logicalName": "cpr_supplierinvoice", "schemaName": "cpr_SupplierInvoice", "displayName": "Supplier invoice", "pluralName": "Supplier invoices", "ownership": "OrgOwned", "part": "1b", "manual": false,
+     "description": "An invoice a vendor sent for a purchase order, and the result of the three-way match against the PO and the receipt.",
+     "primary": {"logicalName": "cpr_name", "displayName": "Name", "maxLength": 200},
+     "columns": [
+       {"logicalName": "cpr_invoicenumber", "displayName": "Invoice number", "type": "text", "maxLength": 40, "required": true, "part": "1b", "manual": false},
+       {"logicalName": "cpr_amount", "displayName": "Amount", "type": "decimal", "precision": 2, "min": 0, "max": 100000000, "required": true, "part": "1b", "manual": false},
+       {"logicalName": "cpr_invoicedate", "displayName": "Invoice date", "type": "date", "part": "1b", "manual": false},
+       {"logicalName": "cpr_invoicedocument", "displayName": "Invoice document", "type": "file", "maxSizeKB": 10240, "part": "1b", "manual": false},
+       {"logicalName": "cpr_matchstatus", "displayName": "Match status", "type": "choice", "default": 726060000, "part": "1b", "manual": false, "options": [["Pending", 726060000], ["Matched", 726060001], ["Price variance", 726060002], ["Quantity variance", 726060003], ["Duplicate", 726060004]]},
+       {"logicalName": "cpr_legacyref", "displayName": "Legacy reference", "type": "text", "maxLength": 24, "part": "1b", "manual": false}
+     ]},
+    {"logicalName": "account", "standard": true, "displayName": "Account", "part": "1b", "manual": true,
+     "description": "Vendors are accounts with Relationship type Supplier, so supplier contacts can sign in to the portal later.",
+     "columns": [
+       {"logicalName": "cpr_taxid", "displayName": "Tax ID", "type": "text", "maxLength": 20, "part": "1b", "manual": true},
+       {"logicalName": "cpr_onboardingstatus", "displayName": "Onboarding status", "type": "choice", "part": "1b", "manual": true, "options": [["Pending", 726060000], ["Active", 726060001], ["Inactive", 726060002]]},
+       {"logicalName": "cpr_riskrating", "displayName": "Risk rating", "type": "choice", "part": "1b", "manual": true, "options": [["Low", 726060000], ["Medium", 726060001], ["High", 726060002]]},
+       {"logicalName": "cpr_paymenttermsdays", "displayName": "Payment terms days", "type": "whole", "min": 0, "max": 180, "part": "1b", "manual": false},
+       {"logicalName": "cpr_iban", "displayName": "IBAN", "type": "text", "maxLength": 34, "part": "1b", "manual": true},
+       {"logicalName": "cpr_blocked", "displayName": "Blocked", "type": "boolean", "default": false, "part": "1b", "manual": false},
+       {"logicalName": "cpr_categories", "displayName": "Categories", "type": "multichoice", "globalChoice": "cpr_category", "part": "1b", "manual": false}
+     ]},
+    {"logicalName": "contact", "standard": true, "displayName": "Contact", "part": "1b", "manual": false,
+     "description": "Supplier contacts: people at a vendor. They sign in to the supplier portal in a later part.",
+     "columns": [
+       {"logicalName": "cpr_legacyref", "displayName": "Legacy reference", "type": "text", "maxLength": 24, "part": "1b", "manual": false}
+     ]}
+  ],
+  "relationships": [
+    {"name": "cpr_CostCentre_cpr_DepartmentId_cpr_Department", "referenced": "cpr_department", "referencing": "cpr_costcentre", "lookup": "cpr_departmentid", "lookupSchemaName": "cpr_DepartmentId", "lookupDisplayName": "Department", "behavior": "RestrictDelete", "part": "1a", "manual": true},
+    {"name": "cpr_PurchaseRequest_cpr_CostCentreId_cpr_CostCentre", "referenced": "cpr_costcentre", "referencing": "cpr_purchaserequest", "lookup": "cpr_costcentreid", "lookupSchemaName": "cpr_CostCentreId", "lookupDisplayName": "Cost centre", "behavior": "RestrictDelete", "part": "1b", "manual": true},
+    {"name": "cpr_department_purchaserequest", "referenced": "cpr_department", "referencing": "cpr_purchaserequest", "lookup": "cpr_departmentid", "lookupSchemaName": "cpr_DepartmentId", "lookupDisplayName": "Department", "behavior": "Referential", "part": "1b", "manual": false},
+    {"name": "cpr_PurchaseRequest_cpr_PurchaseRequestId_cpr_PurchaseRequestLine", "referenced": "cpr_purchaserequest", "referencing": "cpr_purchaserequestline", "lookup": "cpr_purchaserequestid", "lookupSchemaName": "cpr_PurchaseRequestId", "lookupDisplayName": "Purchase request", "behavior": "Parental", "part": "1b", "manual": true},
+    {"name": "cpr_catalogitem_line", "referenced": "cpr_catalogitem", "referencing": "cpr_purchaserequestline", "lookup": "cpr_catalogitemid", "lookupSchemaName": "cpr_CatalogItemId", "lookupDisplayName": "Catalog item", "behavior": "Referential", "part": "1b", "manual": false},
+    {"name": "cpr_account_catalogitem", "referenced": "account", "referencing": "cpr_catalogitem", "lookup": "cpr_preferredvendorid", "lookupSchemaName": "cpr_PreferredVendorId", "lookupDisplayName": "Preferred vendor", "behavior": "Referential", "part": "1b", "manual": false},
+    {"name": "cpr_purchaserequest_approvallog", "referenced": "cpr_purchaserequest", "referencing": "cpr_approvallog", "lookup": "cpr_purchaserequestid", "lookupSchemaName": "cpr_PurchaseRequestId", "lookupDisplayName": "Purchase request", "behavior": "Referential", "part": "1b", "manual": false},
+    {"name": "cpr_purchaserequest_rfq", "referenced": "cpr_purchaserequest", "referencing": "cpr_rfq", "lookup": "cpr_purchaserequestid", "lookupSchemaName": "cpr_PurchaseRequestId", "lookupDisplayName": "Purchase request", "behavior": "Referential", "part": "1b", "manual": false},
+    {"name": "cpr_account_rfq", "referenced": "account", "referencing": "cpr_rfq", "lookup": "cpr_vendorid", "lookupSchemaName": "cpr_VendorId", "lookupDisplayName": "Vendor", "behavior": "Referential", "part": "1b", "manual": false},
+    {"name": "cpr_rfq_quote", "referenced": "cpr_rfq", "referencing": "cpr_quote", "lookup": "cpr_rfqid", "lookupSchemaName": "cpr_RfqId", "lookupDisplayName": "RFQ", "behavior": "Referential", "part": "1b", "manual": false},
+    {"name": "cpr_account_quote", "referenced": "account", "referencing": "cpr_quote", "lookup": "cpr_vendorid", "lookupSchemaName": "cpr_VendorId", "lookupDisplayName": "Vendor", "behavior": "Referential", "part": "1b", "manual": false},
+    {"name": "cpr_purchaserequest_purchaseorder", "referenced": "cpr_purchaserequest", "referencing": "cpr_purchaseorder", "lookup": "cpr_purchaserequestid", "lookupSchemaName": "cpr_PurchaseRequestId", "lookupDisplayName": "Purchase request", "behavior": "RestrictDelete", "part": "1b", "manual": false},
+    {"name": "cpr_account_purchaseorder", "referenced": "account", "referencing": "cpr_purchaseorder", "lookup": "cpr_vendorid", "lookupSchemaName": "cpr_VendorId", "lookupDisplayName": "Vendor", "behavior": "Referential", "part": "1b", "manual": false},
+    {"name": "cpr_quote_purchaseorder", "referenced": "cpr_quote", "referencing": "cpr_purchaseorder", "lookup": "cpr_quoteid", "lookupSchemaName": "cpr_QuoteId", "lookupDisplayName": "Quote", "behavior": "Referential", "part": "1b", "manual": false},
+    {"name": "cpr_purchaseorder_supplierinvoice", "referenced": "cpr_purchaseorder", "referencing": "cpr_supplierinvoice", "lookup": "cpr_purchaseorderid", "lookupSchemaName": "cpr_PurchaseOrderId", "lookupDisplayName": "Purchase order", "behavior": "RestrictDelete", "part": "1b", "manual": false},
+    {"name": "cpr_account_supplierinvoice", "referenced": "account", "referencing": "cpr_supplierinvoice", "lookup": "cpr_vendorid", "lookupSchemaName": "cpr_VendorId", "lookupDisplayName": "Vendor", "behavior": "Referential", "part": "1b", "manual": false}
+  ],
+  "keys": [
+    {"table": "cpr_department", "name": "cpr_department_code", "displayName": "Department code", "columns": ["cpr_code"], "part": "1b", "manual": false},
+    {"table": "cpr_costcentre", "name": "cpr_costcentre_code", "displayName": "Cost centre code", "columns": ["cpr_code"], "part": "1b", "manual": true},
+    {"table": "cpr_catalogitem", "name": "cpr_catalogitem_sku", "displayName": "Catalog item SKU", "columns": ["cpr_sku"], "part": "1b", "manual": true},
+    {"table": "account", "name": "cpr_account_taxid", "displayName": "Vendor tax ID", "columns": ["cpr_taxid"], "part": "1b", "manual": true},
+    {"table": "contact", "name": "cpr_contact_legacyref", "displayName": "Contact legacy reference", "columns": ["cpr_legacyref"], "part": "1b", "manual": false},
+    {"table": "cpr_purchaserequest", "name": "cpr_purchaserequest_legacyref", "displayName": "Request legacy reference", "columns": ["cpr_legacyref"], "part": "1b", "manual": false},
+    {"table": "cpr_purchaserequestline", "name": "cpr_purchaserequestline_legacyref", "displayName": "Line legacy reference", "columns": ["cpr_legacyref"], "part": "1b", "manual": false},
+    {"table": "cpr_approvallog", "name": "cpr_approvallog_legacyref", "displayName": "Approval legacy reference", "columns": ["cpr_legacyref"], "part": "1b", "manual": false},
+    {"table": "cpr_rfq", "name": "cpr_rfq_legacyref", "displayName": "RFQ legacy reference", "columns": ["cpr_legacyref"], "part": "1b", "manual": false},
+    {"table": "cpr_quote", "name": "cpr_quote_legacyref", "displayName": "Quote legacy reference", "columns": ["cpr_legacyref"], "part": "1b", "manual": false},
+    {"table": "cpr_purchaseorder", "name": "cpr_purchaseorder_legacyref", "displayName": "PO legacy reference", "columns": ["cpr_legacyref"], "part": "1b", "manual": false},
+    {"table": "cpr_supplierinvoice", "name": "cpr_supplierinvoice_legacyref", "displayName": "Invoice legacy reference", "columns": ["cpr_legacyref"], "part": "1b", "manual": false}
+  ],
+  "duplicateRules": [
+    {"name": "Vendors with the same name", "baseTable": "account", "matchingTable": "account", "conditions": [{"column": "name", "operator": "SameFirstCharacters", "characters": 12}], "excludeInactive": true, "part": "1b", "manual": true}
+  ]
+}

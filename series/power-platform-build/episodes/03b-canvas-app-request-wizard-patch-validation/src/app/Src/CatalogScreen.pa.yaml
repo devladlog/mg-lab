@@ -1,0 +1,189 @@
+# Catalog: Alex picks items into the cart. The cart is a local collection, so nothing reaches Dataverse until Save.
+#   Data        160 active catalog items in 9 categories (seed from part 1B). Filter on a Yes/No column, = on a choice
+#               and Search on text columns all delegate to Dataverse (Learn: Dataverse delegable functions), so the
+#               gallery is correct however big the catalog grows.
+#   Categories  pills from the global choice "Purchase category"; tap again to clear. One query per state, chosen by If
+#               outside Filter, so no IsBlank on a choice inside the query.
+#   Layout      one column on a phone, three cards per row from ScreenSize.Medium (breakpoints in App).
+Screens:
+  CatalogScreen:
+    Properties:
+      Fill: =Brand.Surface
+    Children:
+      - conCatalogHeader:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutGap: =12
+            PaddingLeft: =8
+            PaddingRight: =16
+            Fill: =Brand.Navy
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =HeaderHeight
+          Children:
+            - btnCatalogBack:
+                Control: ModernButton@1.0.0
+                Properties:
+                  Text: ="Back"
+                  Icon: ="ArrowLeft"
+                  Layout: =ButtonLayout.IconOnly
+                  Appearance: =ButtonAppearance.Subtle
+                  Color: =Brand.White
+                  AccessibleLabel: ="Back to my requests"
+                  OnSelect: =Navigate(HomeScreen, ScreenTransition.UnCover)
+                  Width: =44
+                  Height: =44
+            - lblCatalogTitle:
+                Control: ModernText@1.0.0
+                Properties:
+                  Text: ="New request"
+                  FontWeight: =FontWeight.Semibold
+                  Size: =18
+                  Color: =Brand.White
+                  FillPortions: =1
+                  Height: =40
+            - btnOpenCart:
+                Control: ModernButton@1.0.0
+                Properties:
+                  Text: ="Cart (" & CartCount & ")"
+                  Icon: ="Cart"
+                  Appearance: =ButtonAppearance.Primary
+                  BasePaletteColor: =Brand.Yellow
+                  Color: =Brand.Navy
+                  DisplayMode: =If(IsEmpty(cart), DisplayMode.Disabled, DisplayMode.Edit)
+                  AccessibleLabel: ="Open the cart, " & CartCount & " items"
+                  OnSelect: =Navigate(RequestScreen, ScreenTransition.Cover)
+                  Width: =120
+                  Height: =44
+      - conCatalogBody:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =12
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =16
+            X: =0
+            Y: =HeaderHeight
+            Width: =Parent.Width
+            Height: =Parent.Height - HeaderHeight
+          Children:
+            - txtCatalogSearch:
+                Control: ModernTextInput@1.0.0
+                Properties:
+                  Placeholder: ="Search by name or SKU"
+                  Type: =TextInputType.Search
+                  TriggerOutput: =TriggerOutput.Delayed
+                  AccessibleLabel: ="Search the catalog by name or SKU"
+                  Height: =44
+            - galCategories:
+                Control: Gallery
+                Variant: Horizontal
+                Properties:
+                  Items: =Choices('Purchase category')
+                  TemplateSize: =180
+                  TemplatePadding: =4
+                  FillPortions: =0      # pasted into the auto-layout body it got flexible height (live Studio, 24 Nov 2026)
+                  Height: =52
+                Children:
+                  - btnCategory:
+                      Control: ModernButton@1.0.0
+                      Properties:
+                        Text: =Text(ThisItem.Value)
+                        Appearance: =If(selectedCategory = ThisItem.Value, ButtonAppearance.Primary, ButtonAppearance.Outline)
+                        AccessibleLabel: ="Show only " & Text(ThisItem.Value)
+                        OnSelect: =Set(selectedCategory, If(selectedCategory = ThisItem.Value, Blank(), ThisItem.Value))
+                        X: =0
+                        Y: =0
+                        Width: =Parent.TemplateWidth - 8
+                        Height: =40
+            - galCatalog:
+                Control: Gallery
+                Properties:
+                  Items: |-
+                    =If(
+                        IsBlank(selectedCategory),
+                        Search(Filter('Catalog items', Active = true), txtCatalogSearch.Text, Name, SKU),
+                        Search(Filter('Catalog items', Active = true && Category = selectedCategory), txtCatalogSearch.Text, Name, SKU)
+                    )
+                  WrapCount: =If(CatalogScreen.Size >= ScreenSize.Medium, 3, 1)
+                  TemplateSize: =132
+                  TemplatePadding: =8
+                  FillPortions: =1
+                Children:
+                  - lblItemName:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Text: =ThisItem.Name
+                        FontWeight: =FontWeight.Semibold
+                        Size: =15
+                        X: =12
+                        Y: =8
+                        Width: =Parent.TemplateWidth - 24
+                        Height: =40
+                  - lblItemSku:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Text: =ThisItem.SKU & " · " & Text(ThisItem.Category)
+                        Font: ="'JetBrains Mono', Consolas, monospace"
+                        Size: =12
+                        Color: =ColorValue("#4B5563")
+                        X: =12
+                        Y: =48
+                        Width: =Parent.TemplateWidth - 24
+                        Height: =24
+                  - lblItemPrice:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Text: =Money(ThisItem.'Unit price') & " / " & ThisItem.Unit
+                        Size: =14
+                        X: =12
+                        Y: =80
+                        Width: =160
+                        Height: =32
+                  - lblInCart:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Text: |-
+                          =With({ line: LookUp(cart, ItemId = ThisItem.'Catalog item') }, If(IsBlank(line), "", line.Quantity & " in cart"))
+                        Size: =13
+                        Color: =Brand.Blue
+                        X: =176
+                        Y: =80
+                        Width: =Parent.TemplateWidth - 300
+                        Height: =32
+                  - btnAddToCart:
+                      Control: ModernButton@1.0.0
+                      Properties:
+                        Text: ="Add"
+                        Icon: ="Add"
+                        Appearance: =ButtonAppearance.Primary
+                        BasePaletteColor: =Brand.Yellow
+                        Color: =Brand.Navy
+                        AccessibleLabel: ="Add " & ThisItem.Name & " to the cart"
+                        OnSelect: |-
+                          =With(
+                              { line: LookUp(cart, ItemId = ThisItem.'Catalog item') },
+                              If(
+                                  IsBlank(line),
+                                  Collect(cart, {
+                                      ItemId: ThisItem.'Catalog item',
+                                      SKU: ThisItem.SKU,
+                                      Item: ThisItem.Name,
+                                      Unit: ThisItem.Unit,
+                                      Category: ThisItem.Category,
+                                      UnitPrice: ThisItem.'Unit price',
+                                      Quantity: 1
+                                  }),
+                                  Patch(cart, line, { Quantity: line.Quantity + 1 })
+                              )
+                          )
+                        X: =Parent.TemplateWidth - 112
+                        Y: =76
+                        Width: =100
+                        Height: =40

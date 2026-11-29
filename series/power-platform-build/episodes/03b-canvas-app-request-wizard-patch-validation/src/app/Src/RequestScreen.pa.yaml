@@ -1,0 +1,254 @@
+# Request: the cart, the details, the checks, then Save draft or Submit.
+#   Cart        quantities change in place (Patch on the collection); a line goes with Remove
+#   Details     cost centre (24 rows, sorted by code), needed-by date, justification, priority, sole source
+#   Checks      field messages come from the pure UDFs in App.Formulas; the same UDFs gate the buttons, so a request the
+#               screen calls valid is exactly a request SaveRequest accepts
+#   Notes       budget (the cost centre's Remaining, a Dataverse formula column: no Sum over 1,500 requests in the app),
+#               approval route from the two environment variables, duplicates in the last 14 days
+Screens:
+  RequestScreen:
+    Properties:
+      Fill: =Brand.Surface
+    Children:
+      - conRequestHeader:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutGap: =12
+            PaddingLeft: =8
+            PaddingRight: =16
+            Fill: =Brand.Navy
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =HeaderHeight
+          Children:
+            - btnRequestBack:
+                Control: ModernButton@1.0.0
+                Properties:
+                  Text: ="Back to the catalog"
+                  Icon: ="ArrowLeft"
+                  Layout: =ButtonLayout.IconOnly
+                  Appearance: =ButtonAppearance.Subtle
+                  Color: =Brand.White
+                  AccessibleLabel: ="Back to the catalog"
+                  OnSelect: =Navigate(CatalogScreen, ScreenTransition.UnCover)
+                  Width: =44
+                  Height: =44
+            - lblRequestTitle:
+                Control: ModernText@1.0.0
+                Properties:
+                  Text: ="Your request"
+                  FontWeight: =FontWeight.Semibold
+                  Size: =18
+                  Color: =Brand.White
+                  FillPortions: =1
+                  Height: =40
+            - lblCartTotal:
+                Control: ModernText@1.0.0
+                Properties:
+                  Text: =Money(CartTotal)
+                  Font: ="'JetBrains Mono', Consolas, monospace"
+                  FontWeight: =FontWeight.Bold
+                  Size: =18
+                  Color: =Brand.Yellow
+                  Align: =Align.Right
+                  Width: =160
+                  Height: =40
+      - conRequestBody:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =If(RequestScreen.Size >= ScreenSize.Medium, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+            LayoutGap: =16
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =16
+            PaddingBottom: =16
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            X: =0
+            Y: =HeaderHeight
+            Width: =Parent.Width
+            Height: =Parent.Height - HeaderHeight
+          Children:
+            - galCart:
+                Control: Gallery
+                Properties:
+                  Items: =cart
+                  TemplateSize: =96
+                  TemplatePadding: =6
+                  FillPortions: =1
+                  Height: =Min(CountRows(cart), 5) * 102 + 8
+                Children:
+                  - lblCartItem:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Text: =ThisItem.Item
+                        FontWeight: =FontWeight.Semibold
+                        X: =12
+                        Y: =8
+                        Width: =Parent.TemplateWidth - 76
+                        Height: =32
+                  - numQuantity:
+                      Control: ModernNumberInput@1.0.0
+                      Properties:
+                        Default: =ThisItem.Quantity
+                        Min: =1
+                        Max: =999
+                        Step: =1
+                        Precision: =DecimalPrecision.'0'
+                        AccessibleLabel: ="Quantity of " & ThisItem.Item
+                        OnChange: |-
+                          =Patch(cart, ThisItem, { Quantity: Self.Value })
+                        X: =12
+                        Y: =44
+                        Width: =120
+                        Height: =40
+                  - lblCartLine:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Text: ="× " & Money(ThisItem.UnitPrice) & " = " & Money(ThisItem.Quantity * ThisItem.UnitPrice)
+                        Size: =13
+                        X: =140
+                        Y: =48
+                        Width: =Parent.TemplateWidth - 210
+                        Height: =32
+                  - btnRemoveLine:
+                      Control: ModernButton@1.0.0
+                      Properties:
+                        Text: ="Remove"
+                        Icon: ="Delete"
+                        Layout: =ButtonLayout.IconOnly
+                        Appearance: =ButtonAppearance.Subtle
+                        AccessibleLabel: ="Remove " & ThisItem.Item & " from the cart"
+                        OnSelect: =Remove(cart, ThisItem)
+                        X: =Parent.TemplateWidth - 56
+                        Y: =8
+                        Width: =44
+                        Height: =44
+            - conDetails:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =10
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  PaddingTop: =16
+                  PaddingBottom: =16
+                  Fill: =Brand.White
+                  FillPortions: =1
+                  LayoutAlignItems: =LayoutAlignItems.Stretch   # without it the inputs keep their own width (live Studio)
+                Children:
+                  - cmbCostCentre:
+                      Control: ModernCombobox@1.0.0
+                      Properties:
+                        Items: =Sort('Cost centres', Code)
+                        ItemDisplayText: =ThisItem.Code & " · " & ThisItem.Name
+                        SelectMultiple: =false
+                        InputTextPlaceholder: ="Cost centre"
+                        AccessibleLabel: ="Cost centre that pays for this request"
+                        ValidationState: =If(showErrors && IsBlank(cmbCostCentre.Selected), ValidationState.Error, ValidationState.None)
+                        Height: =44
+                  - dpNeededBy:
+                      Control: ModernDatePicker@1.0.0
+                      Properties:
+                        DefaultDate: =DateAdd(Today(), 14, TimeUnit.Days)
+                        StartDate: =Today()
+                        Format: ="dd-mm-yyyy"
+                        AccessibleLabel: ="Needed by"
+                        ValidationState: =If(showErrors && NeededByProblem(dpNeededBy.SelectedDate) <> "", ValidationState.Error, ValidationState.None)
+                        Height: =44
+                  - txtJustification:
+                      Control: ModernTextInput@1.0.0
+                      Properties:
+                        Placeholder: ="Why do you need it? Who uses it, for which job?"
+                        Type: =TextInputType.Multiline
+                        TriggerOutput: =TriggerOutput.Keypress
+                        MaxLength: =4000
+                        AccessibleLabel: ="Justification"
+                        ValidationState: =If(showErrors && JustificationProblem(txtJustification.Text, CartTotal, tglSoleSource.Checked) <> "", ValidationState.Error, ValidationState.None)
+                        Height: =112
+                  - radPriority:
+                      Control: ModernRadio@1.0.0
+                      Properties:
+                        Items: =["Low", "Normal", "High", "Urgent"]
+                        Default: |-
+                          ={ Value: "Normal" }
+                        Layout: =OptionLayout.Horizontal   # modern Radio: Layout, and Default takes a record (live Studio)
+                        AccessibleLabel: ="Priority"
+                        Height: =40
+                  - tglSoleSource:
+                      Control: ModernToggle@1.0.0
+                      Properties:
+                        Label: ="Only one supplier can do this (sole source)"
+                        Default: =false                    # modern Toggle: Default in, Checked out
+                        AccessibleLabel: ="Sole source"
+                        Height: =40
+                  - lblBudget:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Text: =BudgetNote(CartTotal, cmbCostCentre.Selected.Remaining)
+                        Color: =Brand.Navy
+                        Fill: =Brand.Yellow
+                        PaddingLeft: =8
+                        Visible: =BudgetNote(CartTotal, cmbCostCentre.Selected.Remaining) <> ""
+                        Height: =64
+                  - lblRoute:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Text: =ApprovalNote(CartTotal, tglSoleSource.Checked)
+                        Size: =13
+                        Height: =48
+                  - lblProblem:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Text: =RequestProblem
+                        Color: =Brand.Danger
+                        Visible: =showErrors && RequestProblem <> ""
+                        Height: =48
+                  - conActions:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =12
+                        Height: =52
+                      Children:
+                        - btnSaveDraft:
+                            Control: ModernButton@1.0.0
+                            Properties:
+                              Text: ="Save draft"
+                              Appearance: =ButtonAppearance.Outline
+                              AccessibleLabel: ="Save as a draft"
+                              OnSelect: |-
+                                =Set(showErrors, true);
+                                If(SaveRequest(cmbCostCentre.Selected.Code, dpNeededBy.SelectedDate, txtJustification.Text, radPriority.Selected.Value, tglSoleSource.Checked, false),
+                                    Set(showErrors, false); Navigate(HomeScreen, ScreenTransition.UnCover))
+                              Width: =140
+                              Height: =44
+                        - btnSubmit:
+                            Control: ModernButton@1.0.0
+                            Properties:
+                              Text: ="Submit"
+                              Appearance: =ButtonAppearance.Primary
+                              BasePaletteColor: =Brand.Yellow
+                              Color: =Brand.Navy
+                              AccessibleLabel: ="Submit for approval"
+                              OnSelect: |-
+                                =Set(showErrors, true);
+                                If(SaveRequest(cmbCostCentre.Selected.Code, dpNeededBy.SelectedDate, txtJustification.Text, radPriority.Selected.Value, tglSoleSource.Checked, true),
+                                    Set(showErrors, false); Navigate(HomeScreen, ScreenTransition.UnCover))
+                              Width: =140
+                              Height: =44
+                  - lblDuplicates:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Text: |-
+                          =Concat(Filter(ForAll(cart, { note: DuplicateNote(ItemId, Item) }), note <> ""), note, " ")
+                        Size: =13
+                        Color: =Brand.Danger
+                        Visible: =!IsBlank(Self.Text)
+                        Height: =48

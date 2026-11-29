@@ -1,0 +1,52 @@
+// NEEDS POWER BI DESKTOP (DAX query view). Not run in the build container. Results from Desktop on 22 Nov 2026 (2M lines):
+// the three expressions and the groupings below, on ContosoPerf.After, through ADOMD on the local engine of Desktop.
+// Run it on the AFTER model. Online Sales written three ways: FILTER over the whole Store table (the BEFORE model),
+// a plain Boolean filter, and the Boolean filter in KEEPFILTERS (the AFTER model, and the example on Learn).
+// Same grand total, different rows:
+//   by Channel   the plain Boolean filter replaces the filter the row puts on Channel, so the row Store shows the
+//                online number. FILTER over the table and KEEPFILTERS return blank there.
+//   by Store     all three agree: blank on the four shops, the online number on Contoso Online.
+// A rewrite is not always the same measure: compare results under filters, not just the total.
+//
+//   Channel          Sales Amount        FILTER over table   plain Boolean       KEEPFILTERS
+//   Online           567,943,508.50      567,943,508.50      567,943,508.50      567,943,508.50
+//   Store            2,278,380,690.40    blank               567,943,508.50      blank
+//
+//   Store            Sales Amount        FILTER over table   plain Boolean       KEEPFILTERS
+//   Contoso Lisboa   567,489,531.20      blank               blank               blank
+//   Contoso Madrid   569,321,972.20      blank               blank               blank
+//   Contoso Online   567,943,508.50      567,943,508.50      567,943,508.50      567,943,508.50
+//   Contoso Paris    569,025,727.15      blank               blank               blank
+//   Contoso Porto    572,543,459.85      blank               blank               blank
+//
+//   Grand total      2,846,324,198.90    567,943,508.50      567,943,508.50      567,943,508.50
+DEFINE
+    MEASURE Sales[Online Sales Filter] =
+        CALCULATE([Sales Amount], FILTER('Store', 'Store'[Channel] = "Online"))
+    MEASURE Sales[Online Sales Boolean] =
+        CALCULATE([Sales Amount], 'Store'[Channel] = "Online")
+EVALUATE
+    SUMMARIZECOLUMNS(
+        'Store'[Channel],
+        "Sales Amount", [Sales Amount],
+        "FILTER over the table", [Online Sales Filter],
+        "Plain Boolean", [Online Sales Boolean],
+        "KEEPFILTERS", [Online Sales]
+    )
+    ORDER BY 'Store'[Channel]
+EVALUATE
+    SUMMARIZECOLUMNS(
+        'Store'[Store],
+        "Sales Amount", [Sales Amount],
+        "FILTER over the table", [Online Sales Filter],
+        "Plain Boolean", [Online Sales Boolean],
+        "KEEPFILTERS", [Online Sales]
+    )
+    ORDER BY 'Store'[Store]
+EVALUATE
+    ROW(
+        "Sales Amount", [Sales Amount],
+        "FILTER over the table", [Online Sales Filter],
+        "Plain Boolean", [Online Sales Boolean],
+        "KEEPFILTERS", [Online Sales]
+    )

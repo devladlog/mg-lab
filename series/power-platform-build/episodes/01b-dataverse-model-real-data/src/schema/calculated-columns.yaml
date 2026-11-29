@@ -1,0 +1,12 @@
+# The four calculated columns of part 1B, as they are typed in the table designer. A test checks that each one agrees
+# with contosoprocure.schema.json. Formula columns are Power Fx; rollups are defined in the rollup editor.
+formula:
+  cpr_purchaserequestline.cpr_linetotal: "Quantity * 'Unit price'"
+  cpr_costcentre.cpr_remaining: "'Annual budget' - Committed"
+rollup:
+  cpr_purchaserequest.cpr_total:
+    source: Purchase request lines (cpr_PurchaseRequest_cpr_PurchaseRequestId_cpr_PurchaseRequestLine)
+    aggregate: SUM of Line total
+  cpr_costcentre.cpr_committed:
+    source: Purchase requests (cpr_PurchaseRequest_cpr_CostCentreId_cpr_CostCentre)
+    aggregate: SUM of Committed amount
