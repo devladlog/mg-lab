@@ -127,9 +127,11 @@ Applied Skills:
 - [Canvas Architecture and UX at Enterprise Scale](series/power-platform-live/episodes/12-canvas-architecture-and-ux-at-enterprise-scale/) · [guide](https://www.devladlog.com/articles/powerapps/2026-11-29-power-platform-build-canvas-theme-layout-home/)
 - [Canvas Apps from Zero](series/power-platform-live/episodes/33-canvas-apps-from-zero/) · [guide](https://www.devladlog.com/articles/powerapps/2026-02-06-canvas-apps-fundamentals-complete-guide-2026/)
 - [Model-Driven Apps from Zero](series/power-platform-live/episodes/34-model-driven-apps-from-zero/) · [guide](https://www.devladlog.com/articles/powerapps/2026-02-10-model-driven-apps-complete-guide-2026/)
+- [After Vibe: Apps in Copilot Studio](series/power-platform-live/episodes/36-vibe-apps/)
 - [Custom Pages in Model-Driven Apps](series/power-platform-live/episodes/37-custom-pages/)
 - [Power Apps in Microsoft Teams](series/power-platform-live/episodes/39-power-apps-in-teams/)
 - [Customize SharePoint List Forms with Power Apps](series/power-platform-live/episodes/40-sharepoint-list-forms/)
+- [After App Builder: Copilot Cowork and Your Lists](series/power-platform-live/episodes/41-app-builder/) · [guide](https://www.devladlog.com/articles/powerapps/2026-02-06-canvas-apps-fundamentals-complete-guide-2026/)
 
 ## Programming Languages
 
