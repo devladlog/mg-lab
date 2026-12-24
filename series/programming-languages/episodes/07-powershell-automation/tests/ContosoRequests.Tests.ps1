@@ -79,7 +79,7 @@ Describe 'Import-ContosoRequest' {
             [cultureinfo]::CurrentCulture = $previous
         }
         $again.Count | Should -Be 9
-        ($again | Where-Object Code -eq 'PR-2026-0302').Budget | Should -Be 49999.99
+        ($again | Where-Object Code -eq 'PR-2026-0302').Budget | Should -Be 49999.99d   # Budget is a [decimal]: compare with a decimal literal
     }
 
     It 'does not throw by default: try/catch never sees a bad row' {
@@ -126,7 +126,7 @@ Describe 'Get-ContosoApprovalRoute' {
     }
 
     It 'refuses objects that are not Contoso.Request' {
-        { [pscustomobject]@{ Code = 'x' } | Get-ContosoApprovalRoute -ApproverPath $approvers } |
+        { [pscustomobject]@{ Code = 'x' } | Get-ContosoApprovalRoute -ApproverPath $approvers -ErrorAction Stop } |
             Should -Throw -ExpectedMessage '*Contoso.Request*'
     }
 
@@ -192,7 +192,7 @@ Describe 'Export-ContosoApprovalPack' {
     }
 
     It 'refuses objects that are not Contoso.ApprovalRoute' {
-        { [pscustomobject]@{ Request = 1 } | Export-ContosoApprovalPack -Destination $out } |
+        { [pscustomobject]@{ Request = 1 } | Export-ContosoApprovalPack -Destination $out -ErrorAction Stop } |
             Should -Throw -ExpectedMessage '*Contoso.ApprovalRoute*'
     }
 }
