@@ -1,6 +1,6 @@
 # DEVLADLOG Applied Skills: Build an Agent in Microsoft Copilot Studio
 
-A six-episode prep series for the Microsoft Applied Skills assessment **Build an agent in Microsoft Copilot Studio** (study guide APL-6006), significantly updated on 13 November 2026: it's now about agents on the **Microsoft Copilot harness**. Episode 1 explains the assessment; episodes 2 to 5 build all 21 tasks of the study guide once, by hand, in a real lab; episode 6 is a timed 45-minute practice run on an original scenario.
+A six-episode prep series for the Microsoft Applied Skills assessment **Build an agent in Microsoft Copilot Studio** (study guide APL-6006), significantly updated on 13 November 2026: it's now about agents on the **Microsoft Copilot harness**. Episode 1 explains the assessment; episodes 2 to 5 build all 21 tasks of the study guide once, step by step, in a real lab; episode 6 is a timed 45-minute practice run on an original scenario.
 
 - **Credential:** https://learn.microsoft.com/credentials/applied-skills/build-an-agent-in-microsoft-copilot-studio/
 - **Study guide:** https://learn.microsoft.com/credentials/applied-skills/resources/study-guides/apl-6006
@@ -74,7 +74,7 @@ Six groups, no percentage weights. The group IDs are ours.
 
 ## What studying costs
 
-On the standard harness, billing starts after you publish. On the **Microsoft Copilot harness**, credits are charged from the moment you start building: previewing and testing an agent, creating something from a description, and generating and running evaluations. Workflows charge 0.13 credits per action plus their AI steps; building them by hand on the canvas is free, testing them isn't. A Microsoft 365 Copilot licence doesn't cover any of this, and without credits there's no Preview and no test runs. So:
+On the standard harness, billing starts after you publish. On the **Microsoft Copilot harness**, credits are charged from the moment you start building: previewing and testing an agent, creating something from a description, and generating and running evaluations. Workflows charge 0.13 credits per action plus their AI steps. Building on the canvas isn't on Learn's list of billed activities; describing the agent in natural language, testing in the preview and evaluations are. A Microsoft 365 Copilot licence doesn't cover any of this, and without credits there's no Preview and no test runs. So:
 
 - Get Copilot Credits for your practice environment (for example a pay-as-you-go billing plan for Copilot Studio; the meter is one US cent per credit).
 - Give every practice session a credit budget; rehearse clicks for free and send each prompt once. Azure budgets send alerts but don't stop consumption; Learn also documents a monthly limit per agent once it has used some credits.

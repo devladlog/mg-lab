@@ -70,5 +70,5 @@ Ours, not Microsoft's: everything lives in one unmanaged solution in a developme
 
 ## Rules of this series
 
-- We never show, rebuild or summarize the real assessment lab, and we never claim to know what comes up: every scenario is our own, and every flow is built step by step by hand.
+- We never show, rebuild or summarize the real assessment lab, and we never claim to know what comes up: every scenario is our own, and every flow is built step by step in the designer.
 - Not affiliated with or endorsed by Microsoft. All data is fictional (Contoso).

@@ -1,6 +1,6 @@
 # DEVLADLOG Applied Skills: Create and Manage Canvas Apps with Power Apps
 
-A five-episode prep series for the Microsoft Applied Skills assessment **Create and manage canvas apps with Power Apps** (PL-7001, study guide APL-7001): a 45-minute lab in a live environment. Episode 1 explains the assessment; episodes 2 to 4 build all 20 tasks of the study guide by hand, two task groups per episode, each ending with a timed drill; episode 5 is a timed practice run on an original scenario, with a self-check and review questions.
+A five-episode prep series for the Microsoft Applied Skills assessment **Create and manage canvas apps with Power Apps** (PL-7001, study guide APL-7001): a 45-minute lab in a live environment. Episode 1 explains the assessment; episodes 2 to 4 build all 20 tasks of the study guide step by step, two task groups per episode, each ending with a timed drill; episode 5 is a timed practice run on an original scenario, with a self-check and review questions.
 
 - **Credential:** https://learn.microsoft.com/credentials/applied-skills/create-manage-canvas-apps-power-apps/
 - **Study guide:** https://learn.microsoft.com/credentials/applied-skills/resources/study-guides/apl-7001
@@ -73,5 +73,5 @@ A Power Apps sandbox with Dataverse and fictional Contoso data: the **Catalog it
 
 ## Rules of this series
 
-- No real tasks shown, rebuilt or summarized; every step built by hand with Copilot panes closed; an original Contoso scenario for the practice run. Please don't post real tasks in the comments.
+- No real tasks shown, rebuilt or summarized; everything built step by step in Power Apps Studio, with Copilot panes closed; an original Contoso scenario for the practice run. Please don't post real tasks in the comments.
 - Not affiliated with or endorsed by Microsoft. No pass guarantee. Learn can update the lab: check the study guide before your attempt.
