@@ -13,7 +13,7 @@ namespace ContosoProcure.Canvas.Tests;
 /// open-source Power Fx interpreter (1.8.1), the same approach as powerapps/11.
 ///
 /// The Dataverse tables are not hand-written: record types, choices and lookups come from src/schema/contosoprocure.schema.json,
-/// a byte-for-byte copy of the shared schema in series/power-platform-build/solution. Added on top, because every Dataverse
+/// a byte-for-byte copy of the shared schema of parts 1A and 1B. Added on top, because every Dataverse
 /// table has them: the primary key (displayed with the table's name), 'Created On' and 'Created By'; plus the system tables the
 /// app reads: Users, Environment Variable Definitions and Environment Variable Values. The system Status (statecode) column is
 /// not modelled, which is why the app addresses its own status column as cpr_status.

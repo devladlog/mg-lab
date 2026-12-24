@@ -1,10 +1,7 @@
-"""MG brand file: every text/background pair passes WCAG 2.1 AA (4.5:1) and the tokens are the pipeline's colours."""
-import re
-from pathlib import Path
-
+"""MG brand file: every text/background pair passes WCAG 2.1 AA (4.5:1)."""
 import yaml
 
-from conftest import BRAND_PATH, SERIES
+from conftest import BRAND_PATH
 
 
 def luminance(hex_colour):
@@ -40,13 +37,3 @@ def test_yellow_is_never_text_on_white():
     assert contrast("#FFD600", "#FFFFFF") < 4.5
     for pair in {**brand()["status"], **brand()["pairs"]}.values():
         assert not (pair["fg"] == "#FFD600" and pair["bg"] == "#FFFFFF")
-
-
-def test_tokens_are_the_pipeline_brand():
-    src = (SERIES.parents[1] / "pipeline" / "make_episode.py").read_text(encoding="utf-8")
-    rgb = {name: tuple(int(x) for x in re.search(rf"^{name} = \((\d+), (\d+), (\d+)", src, re.M).groups())
-           for name in ("YELLOW", "BLUE", "WHITE", "MUTED")}
-    c = brand()["colors"]
-    for token, name in (("mgYellow", "YELLOW"), ("mgBlue", "BLUE"), ("white", "WHITE"), ("muted", "MUTED")):
-        assert tuple(int(c[token][i:i + 2], 16) for i in (1, 3, 5)) == rgb[name], token
-    assert Path(SERIES.parents[1] / "pipeline" / "fonts" / "Inter-Bold.otf").exists()

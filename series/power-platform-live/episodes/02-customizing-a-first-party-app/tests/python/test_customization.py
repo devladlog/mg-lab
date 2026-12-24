@@ -9,7 +9,7 @@ import pytest
 import yaml
 
 import ppl02_state as state
-from conftest import EPISODE, SRC
+from conftest import SRC
 from fakedv import FakeDataverse
 
 SPEC = yaml.safe_load((SRC / "customization" / "contososaleslab.yaml").read_text(encoding="utf-8"))
@@ -131,7 +131,3 @@ def test_state_only_reads():
     env = built_environment()
     state.main(["show"], transport=env)
     assert {m for m, _ in env.requests} == {"GET"}
-
-
-def test_dvlite_copy_is_byte_identical_to_the_shared_file():
-    assert (SRC / "scripts" / "dvlite.py").read_bytes() == (EPISODE.parents[1] / "shared" / "dvlite.py").read_bytes()

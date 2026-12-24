@@ -1,7 +1,7 @@
 """The part 1B model in the shared schema: shared files identical, formula and rollup rules from Learn, keys."""
 import re
 
-from conftest import BRAND_PATH, CANONICAL_BRAND, CANONICAL_SCHEMA, PART_1A, SCHEMA_PATH, SCRIPTS
+from conftest import BRAND_PATH, PART_1A, SCHEMA_PATH, SCRIPTS
 
 
 def table(schema, name):
@@ -12,9 +12,9 @@ def column(schema, tname, cname):
     return next(c for c in table(schema, tname)["columns"] if c["logicalName"] == cname)
 
 
-def test_shared_files_are_identical_to_the_series_and_part_1a():
-    assert SCHEMA_PATH.read_bytes() == CANONICAL_SCHEMA.read_bytes()
-    assert BRAND_PATH.read_bytes() == CANONICAL_BRAND.read_bytes()
+def test_shared_files_are_identical_to_part_1a():
+    assert SCHEMA_PATH.read_bytes() == (PART_1A / "src" / "schema" / "contosoprocure.schema.json").read_bytes()
+    assert BRAND_PATH.read_bytes() == (PART_1A / "src" / "brand" / "brand.yaml").read_bytes()
     assert (SCRIPTS / "dv.py").read_bytes() == (PART_1A / "src" / "scripts" / "dv.py").read_bytes()
 
 

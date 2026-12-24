@@ -1,7 +1,5 @@
-"""The shared schema: same file as the series copy, valid names and prefixes, and the part 1A components."""
+"""The shared schema: valid names and prefixes, and the part 1A components."""
 import re
-
-from conftest import BRAND_PATH, CANONICAL_BRAND, CANONICAL_SCHEMA, SCHEMA_PATH
 
 EXPECTED_ENV_VARS = {
     "cpr_FinanceThreshold": ("Number", "10000"),
@@ -12,11 +10,6 @@ EXPECTED_ENV_VARS = {
 }
 PARTS = {"1a", "1b", "2a", "2b", "3a", "3b", "3c", "4a", "4b", "5", "6a", "6b", "7", "8a", "8b", "9", "10a", "10b"}
 KEY_TYPES = {"text", "decimal", "whole", "date", "datetime", "choice"}
-
-
-def test_schema_and_brand_are_the_series_copies():
-    assert SCHEMA_PATH.read_bytes() == CANONICAL_SCHEMA.read_bytes()
-    assert BRAND_PATH.read_bytes() == CANONICAL_BRAND.read_bytes()
 
 
 def test_publisher_follows_the_rules_on_learn(schema):

@@ -11,12 +11,9 @@ from pathlib import Path
 import pytest
 
 EPISODE = Path(__file__).resolve().parents[2]
-SERIES = EPISODE.parents[1]
 SRC = EPISODE / "src"
 SCHEMA_PATH = SRC / "schema" / "contosoprocure.schema.json"
 BRAND_PATH = SRC / "brand" / "brand.yaml"
-CANONICAL_SCHEMA = SERIES / "solution" / "schema" / "contosoprocure.schema.json"
-CANONICAL_BRAND = SERIES / "solution" / "brand" / "brand.yaml"
 SOLUTION = SRC / "solution" / "ContosoProcure"
 SCRIPTS = SRC / "scripts"
 sys.path.insert(0, str(SCRIPTS))
