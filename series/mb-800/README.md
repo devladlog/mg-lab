@@ -36,7 +36,7 @@ Functional consultants, accountants and finance or operations people moving to B
 |---|---|---|---|
 | 1 | MB-800 explained: skills, weights, format and our lab | Overview | [task card](episodes/01-mb-800-explained/) |
 | 2 | Create a company, config packages, opening balances | S1–S5, S12–S15 | [task card and data files](episodes/02-company-config-packages-opening-balances/) |
-| 3 | Business Central basics: personalize, filter, analyze | S68–S75 | coming |
+| 3 | Business Central basics: personalize, filter, analyze | S68–S75 | [task card](episodes/03-business-central-basics-personalize-filter-analyze/) |
 | 4 | Users, permission sets, security groups and approvals | S6–S11, S22–S24 | coming |
 | 5 | Dimensions: global, shortcut, defaults and priorities | S16–S21 | coming |
 | 6 | G/L setup, currencies, deferrals, journals and banks | S25–S30, S40–S43 | coming |

@@ -46,7 +46,7 @@ The IDs are ours.
 |---|---|---|
 | 1 | The assessment lab explained | [task card](episodes/01-the-assessment-lab-explained/) |
 | 2 | Create the agent and add knowledge | [task card](episodes/02-create-the-agent-and-add-knowledge/) · [instructions v1, knowledge documents](lab/episode-02/) |
-| 3 | Agent flows as tools, with alerts | [instructions v2, flow specifications AF1 and AF2](lab/episode-03/) |
+| 3 | Agent flows as tools, with alerts | [task card](episodes/03-agent-flows-as-tools-with-alerts/) · [instructions v2, flow specifications AF1 and AF2](lab/episode-03/) |
 | 4 | Event triggers and payloads | [instructions v3, AF3, AF4, trigger payloads](lab/episode-04/) |
 | 5 | Error handling and human-in-the-loop | [instructions v4, AF1 v2, AF3 v2, the emergency topic](lab/episode-05/) |
 | 6 | Timed 45-minute practice run and review | [practice brief, documents, reference build and self-check](lab/episode-06/) |

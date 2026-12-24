@@ -1,0 +1,60 @@
+# Episode 3 "ASC Catalog Manager": every control and formula the episode sets, in order.
+# Continues the episode 2 app. "modern" = the modern control of that name in Power Apps Studio's Insert pane;
+# "classic" = the classic control (Vertical gallery, Display form, icons). Formulas are Power Fx, as the episode
+# types them (leading "=" omitted). Checked against Learn on 23 Dec 2026.
+app:
+  StartScreen: BrowseScreen
+
+screens:
+  BrowseScreen:                                   # Screen1 renamed
+    lblSignedIn: { control: Text (modern), Text: '"Signed in as " & Office365Users.MyProfileV2().displayName' }   # from episode 2
+    txtSearch:   { control: Text input (modern), Placeholder: '"Search by name or SKU"' }
+    galItems:
+      control: Vertical gallery (classic), layout "Title, subtitle, and body"
+      Items: |
+        Sort(
+            Search(Filter('Catalog items', Active = true), txtSearch.Text, Name, SKU),
+            Name
+        )
+      OnSelect: 'Navigate(DetailScreen, ScreenTransition.Cover)'
+      TemplateFill: 'If(ThisItem.IsSelected, RGBA(255, 214, 0, 0.25), Color.White)'
+      lblTitle.Text: 'ThisItem.Name'
+      lblSubtitle.Text: 'ThisItem.SKU & " · " & Text(ThisItem.''Unit price'', "#,##0.00")'
+      lblBody.Text: 'Text(ThisItem.Category)'
+      arrow icon OnSelect: 'Select(Parent)'         # layout default, unchanged
+    delegation_test: "Settings > General > Data row limit 1: search 'glove' still lists both glove items; back to 500"
+
+  DetailScreen:
+    lblDetailTitle: { control: Text (modern), Text: 'galItems.Selected.Name' }
+    icoBack:        { control: Icon Back arrow (classic), OnSelect: 'Back()' }
+    icoEdit:        { control: Icon Edit (classic), OnSelect: '(empty until episode 4)' }
+    frmView:
+      control: Display form (classic)
+      DataSource: "'Catalog items'"                  # set in the right-hand pane, not the formula bar
+      Item: 'galItems.Selected'
+      Columns: 2
+      Layout: Vertical
+      Snap to columns: On
+      fields: [Name (across 2 columns), SKU, Category, Unit price, Unit, Active, Preferred vendor, Modified On]
+      Unit price card (unlocked):
+        DisplayName: '"List price"'
+        value label Text: 'Text(Parent.Default, "#,##0.00")'
+
+  EditScreen: {}                                  # blank; episode 4 adds the edit form
+
+drill:                                            # deleted at the end of the drill (task 14)
+  DrillList:
+    galDrill:
+      control: Horizontal gallery (classic), a layout with title and subtitle
+      Items: "Filter('Catalog items', Active = true, Category = 'Purchase category'.'Tools and equipment')"
+      Title: 'ThisItem.Name'
+      Subtitle: 'ThisItem.''Unit price'''
+      OnSelect: 'Navigate(DrillDetail)'
+  DrillDetail:
+    frmDrill:
+      control: Display form (classic)
+      DataSource: "'Catalog items'"
+      Item: 'galDrill.Selected'
+      Columns: 1
+      fields: [Name, SKU, Unit price]
+    back icon: { OnSelect: 'Back()' }

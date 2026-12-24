@@ -67,7 +67,7 @@ Six groups, no percentage weights. The group IDs are ours.
 |---|---|---|
 | 1 | Copilot Studio Applied Skill: format, tasks, lab | [task card](episodes/01-format-tasks-and-lab/) |
 | 2 | Agent setup, model and knowledge | [task card](episodes/02-agent-setup-model-knowledge/) · [lab script](lab/) |
-| 3 | Copilot Studio skills and tools | coming |
+| 3 | Copilot Studio skills and tools | [task card, skills and skillcheck](episodes/03-skills-and-tools/) |
 | 4 | Agentic workflows: steps, humans, monitoring | coming |
 | 5 | Share, publish and evaluate an agent | coming |
 | 6 | Timed 45-minute practice run | coming |

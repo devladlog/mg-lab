@@ -41,7 +41,7 @@ What changed on 20 November 2026: XMLports are out of the outline; Copilot is in
 |---|---|---|---|
 | 1 | Business Central developer exam explained | Overview | [task card and Learn pages](episodes/01-exam-explained/) |
 | 2 | Business Central architecture and app types | S1–S6 | [task card](episodes/02-architecture-and-app-types/) · [sketch](episodes/02-architecture-and-app-types/src/al/ContosoEquipmentRental/) · [workspace builder](lab/) |
-| 3 | AL dev environment: VS Code, app.json, workspaces | S7–S11 | coming |
+| 3 | AL dev environment: VS Code, app.json, workspaces | S7–S11 | [task card and AL workspace](episodes/03-al-dev-environment/) |
 | 4 | Create, debug and deploy an AL extension | S12–S17 | coming |
 | 5 | AL language essentials: data, code and errors | S53–S62 | coming |
 | 6 | Tables, pages, enums, Role Centers, control add-ins | S18–S22 | coming |

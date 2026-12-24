@@ -53,7 +53,7 @@ Pick the right action for each reader: an inbox for a record, a chat for a quick
 
 ### Teams from the Flow bot
 
-8. **Post a message.** Edit *ASPA02 New equipment request*. After the summary, add Microsoft Teams **Post message in a chat or channel**, named for example *Notify in Teams*: **Post as** *Flow bot*, **Post in** *Chat with Flow bot*, the recipient you, and a message with the title, the category, the quantity, the site and the trigger's *Link to item*, so the reader can open the request in one click. Publish.
+8. **Post a message.** Edit *ASPA02 New equipment request*. After the summary, add Microsoft Teams **Post message in a chat or channel**, named **Tell Lab Admin in Teams**, as in the video (it posts the alert to the lab owner in Teams; in your tenant, that's you): **Post as** *Flow bot*, **Post in** *Chat with Flow bot*, the recipient you, and a message with the title, the category, the quantity, the site and the trigger's *Link to item*, so the reader can open the request in one click. Publish.
 9. **Test it.** **Test** > **Manually**, and add the item *ASPA Safety glasses* (Safety and PPE, 12, Lisbon). In Teams, the **Workflows** chat has a message from the Flow bot. Select the link: the list item opens.
 
 ### A personal email from the user's profile
