@@ -11,4 +11,6 @@ We design a .NET MAUI app with an offline outbox, keep the logic in a plain net1
 - `src/`
 - `tests/`
 
+Restoring `src/Contoso.Mobile` needs the .NET MAUI workload (`dotnet workload install maui`); `src/Contoso.Mobile.Core` and the tests restore without it.
+
 The lab data is fictional (Contoso). Code is provided as shown in the episode, under the licence at the root of this repository.
