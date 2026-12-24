@@ -2,7 +2,7 @@
 
   python cpr_provision.py --env-url https://contoso-dev.crm4.dynamics.com --part 1b                    (plan, sends nothing)
   python cpr_provision.py --env-url https://contoso-dev.crm4.dynamics.com --part 1b --apply            (creates)
-  python cpr_provision.py --env-url ... --part 1b --include-manual --apply   (also what the episodes click by hand)
+  python cpr_provision.py --env-url ... --part 1b --include-manual --apply   (also what the episodes build step by step in the maker portal)
 
 Every create carries the MSCRM.SolutionUniqueName header, so each component lands in ContosoProcure. Each component is
 looked up first and skipped if it exists, so a second run creates nothing. Formula and rollup columns are never created
@@ -216,7 +216,7 @@ def main(argv=None, transport=None, out=print):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--env-url", required=True)
     ap.add_argument("--part", default="1b", choices=PARTS)
-    ap.add_argument("--include-manual", action="store_true", help="also create what the episode clicks by hand")
+    ap.add_argument("--include-manual", action="store_true", help="also create what the episode builds step by step in the maker portal")
     ap.add_argument("--apply", action="store_true", help="send the requests (default: print the plan)")
     ap.add_argument("--offline", action="store_true", help="plan against an empty environment without any network call")
     ap.add_argument("--schema", default=str(SCHEMA))

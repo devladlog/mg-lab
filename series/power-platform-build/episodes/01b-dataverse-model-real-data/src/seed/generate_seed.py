@@ -487,7 +487,7 @@ class Seed:
             if cc["cpr_code"] in self.edges["over_budget_cost_centres"]:
                 budget = int(used * 0.95 // 1000) * 1000
             elif cc["cpr_code"] == "OPS-LIS-01":
-                budget = 180000                                 # the row typed by hand in part 1A
+                budget = 180000                                 # the row typed in part 1A
             else:
                 budget = int((used * r.uniform(1.3, 2.1) + 20000) // 5000) * 5000
             cc["cpr_annualbudget"] = money(budget)

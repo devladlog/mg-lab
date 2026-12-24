@@ -1,5 +1,5 @@
 """The .NET quality rules, proven with a real "bad pull request": a file that breaks eight rules is added to a clean
-copy of the app, built, auto-fixed with `dotnet format`, then fixed by hand. Every step is a real SDK command."""
+copy of the app, built, auto-fixed with `dotnet format`, then the rest fixed step by step. Every step is a real SDK command."""
 from __future__ import annotations
 
 import json

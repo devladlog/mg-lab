@@ -188,8 +188,8 @@ def relationships(side):
     return "\n".join(r)
 
 
-AUTO_DATE = """/// The hidden table Power BI Desktop adds for every date column while Auto date/time is on (re-created here by hand:
-/// Desktop writes it itself). It is a calculated table built with CALENDAR.
+AUTO_DATE = """/// The hidden table Power BI Desktop adds for every date column while Auto date/time is on (written here as DAX in the
+/// model; Desktop creates it itself). It is a calculated table built with CALENDAR.
 table LocalDateTable_OrderDate
 	isHidden
 

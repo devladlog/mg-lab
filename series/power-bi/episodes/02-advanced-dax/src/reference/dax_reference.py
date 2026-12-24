@@ -4,7 +4,7 @@
 Why: DAX only runs inside the Analysis Services engine (Power BI Desktop on Windows, or the service).
 This module computes what each measure *should* return for the five queries in
 ../ContosoSales.SemanticModel/DAXQueries, so we know the expected numbers before Desktop opens
-and the episode can compare them on screen. It is not a DAX engine: each measure is written by hand,
+and the episode can compare them on screen. It is not a DAX engine: each measure is written out step by step in Python,
 following the documented semantics of the functions it uses (DIVIDE, SAMEPERIODLASTYEAR, DATESYTD,
 DATESBETWEEN + EOMONTH, RANKX ties = Skip, BLANK arithmetic, SUMMARIZECOLUMNS dropping all-blank rows).
 
