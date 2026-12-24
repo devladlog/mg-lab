@@ -1,0 +1,141 @@
+# Integration decision record: Contoso Procurement Concierge (AB-620 Exam Prep, episode 2). Fictional scenario.
+# One entry per business need. Checked by decision_record.py; episodes 3 to 10 implement the entries.
+agent: Contoso Procurement Concierge
+harness: microsoft-copilot
+audience: internal            # buyers and approvers of Contoso Facilities Group, all with Microsoft Entra ID accounts
+authentication: authenticate-with-microsoft
+channels: [microsoft-copilot, teams-personal-chat]
+secured_access: false         # no web channel in v1
+environment: DEV              # your development environment, a sandbox; solution AB620 Agent Lab (publisher prefix cpr)
+defaults:
+  - name: Work IQ
+    note: added to every new agent on this harness, with six workloads selected
+    decision: v1 needs no Microsoft 365 work context; narrow or remove it in episode 3
+requirements:
+  - id: R1
+    need: "What does the purchasing policy say about three quotes?"
+    asks_for: answer-from-content
+    component: knowledge
+    name: Procurement policies
+    source: SharePoint library AB620 Procurement Policies
+    identity: end-user        # answers only from documents the buyer can open
+    episode: 3
+    status: open
+    open: [library created in episode 3, buyers have Read access]
+
+  - id: R2
+    need: "What's the status of request PR-1042?"
+    asks_for: current-data
+    component: tool
+    type: connector
+    name: Purchase request lookup
+    operation: read
+    description: Works with purchase requests.
+    identity: end-user        # Dataverse security roles decide which requests a buyer sees
+    episode: 3
+    status: open
+    open: [buyers' security role can read their own requests]
+
+  - id: R3
+    need: "Order three task chairs for cost centre CC-410."
+    asks_for: change
+    component: tool
+    type: workflow
+    name: Submit purchase request
+    operation: write
+    description: >-
+      Create a purchase request from item, quantity, amount, cost centre and needed-by date, then email a
+      confirmation. Use only when the buyer has confirmed the details. Returns the request number, status and
+      whether a retry is safe.
+    identity: end-user        # the workflow runs connector actions with the invoking user's connections
+    episode: 6
+    status: open
+    open: [each buyer creates Dataverse and Outlook connections on first use]
+
+  - id: R4
+    need: "Requests at or above the finance threshold wait for Finance."
+    asks_for: change
+    component: tool
+    type: workflow
+    name: Finance review
+    operation: write
+    description: >-
+      Ask the finance approver for a Yes or No with a reason on one request, log the answer and continue.
+      Use after Submit purchase request returns a total at or above the finance threshold. Returns the decision.
+    identity: end-user
+    episode: 7
+    status: open
+    open: [cpr_FinanceThreshold value in DEV, the lab owner is the only reviewer in the lab]
+
+  - id: R5
+    need: "Which suppliers stock nitrile gloves, and how fast do they deliver?"
+    asks_for: current-data
+    component: tool
+    type: mcp-server
+    name: Contoso Supplier Catalog
+    operation: read
+    description: >-
+      Internal supplier catalog. Use for sourcing questions before a request is submitted.
+      Returns suppliers, unit prices and delivery times for an item.
+    identity: maker-provided  # read-only API key; the catalog is visible to every buyer anyway
+    episode: 8
+    status: blocked
+    unblock: approve the Azure Functions free-tier deployment
+
+  - id: R6
+    need: "What does the procurement handbook say about framework agreements?"
+    asks_for: answer-from-content
+    component: knowledge
+    name: Contoso Procurement Handbook
+    source: Copilot connector, created by an admin in the Microsoft 365 admin center
+    identity: end-user        # the connector keeps the source's permissions
+    episode: 8
+    status: blocked
+    unblock: an admin creates the Copilot connector
+
+  - id: R7
+    need: "Which supplier contracts have late-delivery penalties?"
+    asks_for: answer-from-content
+    component: tool
+    type: foundry-iq
+    name: Contoso supplier contracts
+    operation: read
+    description: >-
+      Curated knowledge base of Contoso supplier contract summaries. Use for questions about contract terms,
+      penalties and renewal dates. Returns matching clauses with citations.
+    identity: end-user        # Microsoft Entra ID integrated: the user's identity goes with each request
+    episode: 9
+    status: blocked
+    unblock: approve Azure AI Search Free and a small model deployment
+
+  - id: R8
+    need: "How much did cost centre CC-410 spend this quarter?"
+    asks_for: current-data
+    component: tool
+    type: fabric-iq
+    name: Contoso Spend
+    operation: read
+    description: >-
+      Spend analytics from the Contoso Spend semantic model. Use for spend questions by cost centre, supplier
+      or month, not for single requests. Returns totals and trends.
+    identity: end-user
+    episode: 9
+    status: blocked
+    unblock: a Fabric trial or capacity with the Contoso Spend semantic model
+
+  - id: R9
+    need: "Assess the supplier risk for Litware before we sign."
+    asks_for: specialist
+    component: connected-agent
+    name: Contoso Supplier Risk Analyst
+    description: >-
+      Assess supplier risk and contract exposure for one named supplier. Use for supplier risk or due-diligence
+      questions, not for catalog or request questions.
+    why_separate: [own knowledge and tools, owned by the supplier risk team]
+    prerequisites: [same environment, published, allow other agents to connect]
+    tools:
+      - name: Supplier notes lookup
+        identity: maker-provided  # the risk team's service account; the agent isn't shared, so it's private
+    episode: 10
+    status: open
+    open: [risk team shares the agent with the Concierge maker]

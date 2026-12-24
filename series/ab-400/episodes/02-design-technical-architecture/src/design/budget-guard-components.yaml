@@ -1,0 +1,52 @@
+# Contoso Budget Guard: requirements to components (AB-400 Exam Prep #2). Fictional company, fictional data.
+# Categories follow Learn's module "Evaluate Microsoft Power Platform solution implementation options" (unit 2):
+# data, business logic, security model, integration layer, user experience. "Episode" = where it is built.
+requirements:
+  - id: R1
+    text: "A purchase request must never commit more than its cost centre's remaining budget, from any app, flow or API call"
+    components: [logic, data, security]
+    approach: "Synchronous plug-in: check in PreValidation, reserve in PostOperation (one transaction)"
+    out_of_the_box: "No: the check reads the cost centre's budget, must stop the save and must run inside the transaction"
+    episode: 4
+  - id: R2
+    text: "A sole-source request needs a justification"
+    components: [logic]
+    approach: "Business rule, scope Entity, Show error message (runs on the server)"
+    out_of_the_box: "Yes"
+    episode: 2
+  - id: R3
+    text: "Every budget check is logged for 90 days, about 40,000 events a day, then removed"
+    components: [data]
+    approach: "Elastic table Budget event with time to live (ttlinseconds)"
+    out_of_the_box: "Yes (table type choice)"
+    episode: 2
+  - id: R4
+    text: "Finance analysts read the purchase requests of their own business unit only"
+    components: [security]
+    approach: "Security role with Business Unit read, assigned to an owner team in the Contoso Finance business unit"
+    out_of_the_box: "Yes"
+    episode: 2
+  - id: R5
+    text: "The supplier price list stays in the supplier's own system; buyers browse it in the app"
+    components: [data, integration]
+    approach: "Virtual table if it must behave like rows (views, relationships); connector if a point-in-time lookup is enough"
+    out_of_the_box: "Yes (virtual connector provider); depth in PPL-08"
+    episode: 2
+  - id: R6
+    text: "Free-text justifications are triaged into a purchase category before a human approves"
+    components: [logic, ux]
+    approach: "Non-deterministic: a prompt suggests a category; the approval stays deterministic and human"
+    out_of_the_box: "Partly: prompt builder"
+    episode: 2
+  - id: R7
+    text: "Budget owners get a desk view with budgets, requests and a budget-increase request"
+    components: [ux, integration]
+    approach: "Power Apps code app (React, TypeScript) on Dataverse, a flow with the Power Apps trigger"
+    out_of_the_box: "No: a custom interface"
+    episode: 11
+  - id: R8
+    text: "An assistant answers budget questions from Dataverse data with the user's own permissions"
+    components: [ux, logic, security]
+    approach: "Copilot Studio first; Microsoft Foundry when custom orchestration or own hosted code is needed"
+    out_of_the_box: "Partly"
+    episode: 16

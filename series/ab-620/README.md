@@ -45,7 +45,7 @@ Power Platform developers, advanced makers and consultants preparing for AB-620 
 | # | Episode | Domain | Materials |
 |---|---|---|---|
 | 1 | AB-620 explained: the new December 2026 outline | Overview | [task card and lab files](episodes/01-ab620-exam-explained/) |
-| 2 | Plan agent integrations, identity and audiences | 1 | coming |
+| 2 | Plan agent integrations, identity and audiences | 1 | [task card](episodes/02-plan-integrations-identity-audiences/) |
 | 3 | Agent instructions, safety, memory and models | 1 | coming |
 | 4 | Agent channels, responsible AI and governance | 1 | coming |
 | 5 | Agent skills: create, upload, reference | 1 | coming |
