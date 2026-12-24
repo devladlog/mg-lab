@@ -1,0 +1,36 @@
+# Episode 2 "ASC Catalog Manager": every setting and formula the episode sets, in order.
+# App: canvas, Tablet, created inside your lab solution. Data sources: Dataverse table Catalog items
+# (cpr_catalogitem) and the Office 365 Users connector (standard, action based). Checked against Learn on 23 Dec 2026.
+app:
+  name: ASC Catalog Manager
+  format: Tablet (Solutions > your lab solution > New > App > Canvas app > Tablet)
+  settings:
+    General:
+      Name: ASC Catalog Manager
+      Description: "Catalog manager for Contoso facilities staff (Applied Skills practice app)"
+      Icon background fill: "#080814"
+      Icon fill: "#FFD600"
+      Auto save: On                       # every two minutes (Learn: save-publish-app)
+      Data row limit: 500                 # shown, unchanged; AS-3 tests with 1 and sets it back
+      Debug info on publish: unchanged
+      Enable the App.OnStart property: unchanged
+    Display: [Orientation Landscape, Size (tablet), Scale to fit On, Lock aspect ratio On, Lock orientation unchanged]
+    Updates:
+      New / Modern controls and themes: On
+data:
+  - Catalog items (Dataverse, current environment)
+  - Office365Users (new connection: Add a connection > Connect)
+
+screens:
+  Screen1:                                # renamed BrowseScreen in AS-3
+    lblSignedIn:
+      control: Text (modern)
+      Text: '"Signed in as " & Office365Users.MyProfileV2().displayName'
+      alternative_without_connection: '"Signed in as " & User().FullName'
+      never_on_screen: ["User().Email (returns the UPN)", ".mail", ".userPrincipalName"]
+
+drill:
+  app: ASC Drill Phone                    # Create > Create from blank > Phone size, outside the solution; deleted after the drill
+  Description: "Drill app, delete after the drill"
+  Auto save: On
+  data: [Catalog items]

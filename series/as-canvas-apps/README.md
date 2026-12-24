@@ -51,7 +51,7 @@ Six task groups, no published weights; the series gives them equal attention. Th
 | # | Episode | Groups | Materials |
 |---|---|---|---|
 | 1 | The canvas apps Applied Skill explained | Overview | [task card](episodes/01-canvas-apps-applied-skill-explained/) |
-| 2 | Blank app, format, settings, connections | G1, G2 | coming |
+| 2 | Blank app, format, settings, connections | G1, G2 | [task card](episodes/02-blank-app-format-settings-connections/) |
 | 3 | Gallery, navigation and the details screen | G3, G4 | coming |
 | 4 | Input screen, validation, save and publish | G5, G6 | coming |
 | 5 | Timed practice run: 16 tasks in 45 minutes | All | [task cards](lab/practice/task-cards.md) |
