@@ -3,7 +3,7 @@
 // endpoints don't support it); callers need "Cognitive Services User" on the resource.
 
 @description('Short prefix for the resource name (a unique suffix is appended).')
-param prefix string = 'mglab-docintel'
+param prefix string = 'contoso-docintel'
 param location string = resourceGroup().location
 @description('F0 = free tier: first 2 pages per document, 4 MB per file, 1 analyze and 1 get request per second.')
 @allowed(['F0', 'S0'])

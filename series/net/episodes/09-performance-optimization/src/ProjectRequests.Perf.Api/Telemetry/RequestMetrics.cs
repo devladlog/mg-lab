@@ -16,9 +16,9 @@ public sealed class RequestMetrics
     public RequestMetrics(IMeterFactory meterFactory)
     {
         var meter = meterFactory.Create(MeterName);
-        _summaryComputed = meter.CreateCounter<long>("mglab.perf.summary.computed", unit: "{computation}",
+        _summaryComputed = meter.CreateCounter<long>("contoso.perf.summary.computed", unit: "{computation}",
             description: "How many times the summary was really computed (cache misses).");
-        _created = meter.CreateCounter<long>("mglab.perf.requests.created", unit: "{request}",
+        _created = meter.CreateCounter<long>("contoso.perf.requests.created", unit: "{request}",
             description: "Project requests created through the API.");
     }
 

@@ -10,7 +10,7 @@
   const req = (v) => ({ Value: v, CanBeChanged: true, ManagedPropertyLogicalName: 'canmodifyrequirementlevelsettings' });
   const post = async (path, body, headers = H) => { const r = await fetch(api + path, { method: 'POST', headers, body: JSON.stringify(body) }); if (!r.ok) throw new Error(path + ': ' + await r.text()); return r; };
 
-  const pub = await (await post('publishers', { uniquename: 'mglab', friendlyname: 'MG Lab', customizationprefix: 'mgl', customizationoptionvalueprefix: 10500 }, { ...base, Prefer: 'return=representation' })).json();
+  const pub = await (await post('publishers', { uniquename: 'contoso', friendlyname: 'MG Lab', customizationprefix: 'mgl', customizationoptionvalueprefix: 10500 }, { ...base, Prefer: 'return=representation' })).json();
   await post('solutions', { uniquename: 'MGLabDemo', friendlyname: 'MG Lab Demo', version: '1.0.0.0', 'publisherid@odata.bind': `/publishers(${pub.publisherid})` }, base);
 
   const table = (schema, display, plural, ownership, primary) => post('EntityDefinitions', {

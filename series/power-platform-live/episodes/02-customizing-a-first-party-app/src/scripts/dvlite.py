@@ -1,4 +1,4 @@
-"""Minimal Dataverse Web API client for the Power Platform Live prepare scripts (off camera, laptop only).
+"""Minimal Dataverse Web API client for the Power Platform Live prepare scripts (run before the demo, on your own machine).
 
 The token comes from the DATAVERSE_ACCESS_TOKEN environment variable (az account get-access-token --resource <env url>,
 signed in as Lab Admin); the environment URL from MG_SALES_URL or MG_DEV_URL. Neither is ever printed. The transport

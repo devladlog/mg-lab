@@ -68,7 +68,7 @@ public class CachingTests
     {
         await using var app = new PerfFactory();
         var client = app.CreateClient();
-        using var computed = app.Record("mglab.perf.summary.computed");
+        using var computed = app.Record("contoso.perf.summary.computed");
         app.Commands.Delay = TimeSpan.FromMilliseconds(100);     // make the cold computation slow so callers really overlap
 
         var results = await Task.WhenAll(Enumerable.Range(0, 30).Select(_ =>
@@ -84,7 +84,7 @@ public class CachingTests
     {
         await using var app = new PerfFactory();
         var client = app.CreateClient();
-        using var computed = app.Record("mglab.perf.summary.computed");
+        using var computed = app.Record("contoso.perf.summary.computed");
 
         var first = await client.GetFromJsonAsync("/api/summary", AppJsonContext.Default.SummaryDto, Ct);
         await client.GetFromJsonAsync("/api/summary", AppJsonContext.Default.SummaryDto, Ct);
@@ -103,7 +103,7 @@ public class CachingTests
     {
         await using var app = new PerfFactory();
         var client = app.CreateClient();
-        using var created = app.Record("mglab.perf.requests.created");
+        using var created = app.Record("contoso.perf.requests.created");
 
         await Post(client, "One");
         await Post(client, "Two");

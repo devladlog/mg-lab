@@ -6,7 +6,7 @@
 //    search data/management roles plus OpenAI User.
 
 @description('Short prefix for resource names (a unique suffix is appended).')
-param prefix string = 'mglab-rag'
+param prefix string = 'contoso-rag'
 param location string = resourceGroup().location
 @description('Object ID of the developer (or group) who runs ingest/evaluate/answer. Empty = no developer roles.')
 param developerPrincipalId string = ''

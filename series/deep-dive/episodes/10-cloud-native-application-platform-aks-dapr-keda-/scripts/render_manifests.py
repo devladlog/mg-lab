@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fill the {{tokens}} in deploy/*.yaml from the Bicep deployment outputs and write the result to an output folder.
 
-    az deployment group show -g rg-mglab-deep-dive-10 -n main --query properties.outputs -o json > outputs.json
+    az deployment group show -g rg-contoso-deep-dive-10 -n main --query properties.outputs -o json > outputs.json
     python3 scripts/render_manifests.py --outputs outputs.json --image <acr>.azurecr.io/finance-worker:1 --out build/
 
 Fails (exit 1) when a manifest holds a token that has no value, or when a value is missing, so a half-filled manifest

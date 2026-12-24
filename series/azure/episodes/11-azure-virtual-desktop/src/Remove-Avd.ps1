@@ -8,7 +8,7 @@ objects of its session hosts (they live in Microsoft Entra ID, not in the resour
 autoscale role assignment this demo made on the subscription, and the demo group.
 Prints what is left at the end: the last four lines must say False, 0, False, False.
 .EXAMPLE
-./src/Remove-Avd.ps1 rg-mglab-azure-11
+./src/Remove-Avd.ps1 rg-contoso-azure-11
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param(

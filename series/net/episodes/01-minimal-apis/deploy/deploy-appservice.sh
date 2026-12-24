@@ -11,9 +11,10 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 project="$here/../src/ProjectRequests.Api/ProjectRequests.Api.csproj"
 out="$here/out"
 
-RG="${RG:-rg-mglab-net01}"
+PREFIX="${PREFIX:-contoso}"
+RG="${RG:-rg-${PREFIX}-net01}"
 LOCATION="${LOCATION:-westeurope}"
-PLAN="${PLAN:-plan-mglab-net01}"
+PLAN="${PLAN:-plan-${PREFIX}-net01}"
 
 echo "==> dotnet publish (Release)"
 rm -rf "$out"

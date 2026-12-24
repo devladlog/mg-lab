@@ -15,9 +15,10 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 project="$here/../src/ProjectRequests.Api/ProjectRequests.Api.csproj"
 out="$here/out"
 
-RG="${RG:-rg-mglab-net04}"
+PREFIX="${PREFIX:-contoso}"
+RG="${RG:-rg-${PREFIX}-net04}"
 LOCATION="${LOCATION:-westeurope}"
-PLAN="${PLAN:-plan-mglab-net04}"
+PLAN="${PLAN:-plan-${PREFIX}-net04}"
 
 package() {
   echo "==> dotnet publish (Release, linux-x64)"

@@ -16,7 +16,7 @@ internal static class TestHost
         var values = new Dictionary<string, string?>
         {
             ["Directory:File"] = ApproversFile,
-            ["Outbox:Folder"] = Path.Combine(Path.GetTempPath(), "mglab-ep05-" + Guid.NewGuid().ToString("N")),
+            ["Outbox:Folder"] = Path.Combine(Path.GetTempPath(), "contoso-ep05-" + Guid.NewGuid().ToString("N")),
         };
         foreach (var (key, value) in overrides)
         {

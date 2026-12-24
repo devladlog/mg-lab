@@ -1,4 +1,4 @@
-"""Create (or remove) Alex Demo's own purchase requests for the part 3A demo, off camera.
+"""Create (or remove) Alex Demo's own purchase requests before the part 3A demo.
 
   python demo_requests.py plan   --env-url https://contoso-dev.crm4.dynamics.com --user alex.demo@contoso.com
   python demo_requests.py apply  --env-url https://contoso-dev.crm4.dynamics.com --user alex.demo@contoso.com
@@ -156,7 +156,7 @@ def main(argv=None, transport=urllib_transport, out=print):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["plan", "apply", "remove"])
     ap.add_argument("--env-url", required=True)
-    ap.add_argument("--user", required=True, help="Alex's sign-in e-mail (from a user variable, never typed on camera)")
+    ap.add_argument("--user", required=True, help="Alex's sign-in e-mail (from a user variable, never typed during the demo)")
     a = ap.parse_args(argv)
     client = Client(a.env_url, os.environ.get("DATAVERSE_ACCESS_TOKEN", ""), transport)
     return run(a.command, client, a.user, out)

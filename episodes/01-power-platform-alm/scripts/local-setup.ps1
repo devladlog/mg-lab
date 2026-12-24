@@ -2,7 +2,7 @@
 # Requires: Power Platform CLI (winget install Microsoft.PowerAppsCLI, or the VS Code "Power Platform Tools" extension)
 
 # 1. Authenticate to DEV (interactive for local work; pipelines use a service principal)
-pac auth create --name mglab-dev --environment "https://<your-env>.crm.dynamics.com"   # your DEV environment URL
+pac auth create --name contoso-dev --environment "https://<your-env>.crm.dynamics.com"   # your DEV environment URL
 pac auth list
 pac org who
 

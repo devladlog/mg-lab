@@ -302,7 +302,7 @@ Describe 'Setup scripts (Hyper-V and Windows cmdlets mocked)' {
     BeforeAll {
         $script:NetScript = Join-Path $PSScriptRoot '../setup/New-DhcpTestNetwork.ps1'
         $script:RoleScript = Join-Path $PSScriptRoot '../setup/Install-DhcpRole.ps1'
-        $script:Cred = [pscredential]::new('CONTOSO\labadmin', (ConvertTo-SecureString 'x' -AsPlainText -Force))
+        $script:Cred = [pscredential]::new('CONTOSO\labuser', (ConvertTo-SecureString 'x' -AsPlainText -Force))
     }
     BeforeEach {
         Mock Get-VMSwitch { $null }

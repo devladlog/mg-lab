@@ -11,9 +11,14 @@ param sharePointSiteId string
 @description('SharePoint list to read')
 param sharePointList string = 'Project Requests'
 
+@description('Start of every resource name: lowercase letters and digits, 9 at most (the storage account name is st + prefix + a 13-character suffix, 24 characters at most)')
+@minLength(1)
+@maxLength(9)
+param prefix string = 'contoso'
+
 var suffix = uniqueString(resourceGroup().id)
-var functionAppName = 'func-mglab-graph-${suffix}'
-var storageName = 'stmglab${suffix}'
+var functionAppName = 'func-${prefix}-graph-${suffix}'
+var storageName = 'st${prefix}${suffix}'
 var deploymentContainer = 'deployments'
 
 resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
@@ -34,12 +39,12 @@ resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
 }
 
 resource graphIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
-  name: 'id-mglab-graph-${suffix}'
+  name: 'id-${prefix}-graph-${suffix}'
   location: location
 }
 
 resource plan 'Microsoft.Web/serverfarms@2024-04-01' = {
-  name: 'plan-mglab-graph-${suffix}'
+  name: 'plan-${prefix}-graph-${suffix}'
   location: location
   kind: 'functionapp'
   sku: { tier: 'FlexConsumption', name: 'FC1' }

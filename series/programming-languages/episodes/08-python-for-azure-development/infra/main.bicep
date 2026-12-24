@@ -1,5 +1,5 @@
 // Contoso approval packs: one storage account, two private containers, keyless access.
-// Deploy into rg-mglab-code-08 (West Europe). Standard_LRS, a few cents for the demo.
+// Deploy into rg-contoso-code-08 (West Europe). Standard_LRS, a few cents for the demo.
 targetScope = 'resourceGroup'
 
 @description('Globally unique, 3-24 lowercase letters and digits.')

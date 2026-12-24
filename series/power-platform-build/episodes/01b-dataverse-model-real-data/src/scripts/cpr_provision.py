@@ -6,7 +6,7 @@
 
 Every create carries the MSCRM.SolutionUniqueName header, so each component lands in ContosoProcure. Each component is
 looked up first and skipped if it exists, so a second run creates nothing. Formula and rollup columns are never created
-here: they are defined in the table designer (part 1B on camera) and travel with the solution after that.
+here: they are defined in the table designer (in the part 1B walkthrough) and travel with the solution after that.
 The token comes from DATAVERSE_ACCESS_TOKEN; the script never signs in.
 """
 import argparse

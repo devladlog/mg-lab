@@ -13,7 +13,7 @@ param(
 $ErrorActionPreference = 'Stop'
 function Step([string] $text) { Write-Host "`n== $text" -ForegroundColor Cyan }
 $watcherProject = Join-Path $PSScriptRoot '../src/ProjectRequests.Watcher'
-$log = Join-Path ([IO.Path]::GetTempPath()) "mglab-ep07-watcher-$PID.log"
+$log = Join-Path ([IO.Path]::GetTempPath()) "contoso-ep07-watcher-$PID.log"
 
 Step '1. Watcher for FIN (a .NET console SignalR client)'
 dotnet build $watcherProject -v q -nologo | Out-Null

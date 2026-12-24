@@ -1,7 +1,7 @@
 """Load the seed CSV files into Dataverse with upserts by alternate key, in $batch requests of up to 500 changes.
 
   python cpr_import.py --env-url https://contoso-dev.crm4.dynamics.com                      (plan: counts and one sample)
-  python cpr_import.py --env-url ... --apply --owner alex=$env:MG_ALEX_UPN --owner labadmin=$env:MG_LABADMIN_UPN
+  python cpr_import.py --env-url ... --apply --owner alex=$env:MG_ALEX_UPN --owner lab-owner=$env:LAB_OWNER_UPN
   python cpr_import.py --env-url ... --apply --tables departments,cost_centres,vendors,contacts
 
 Every row is a PATCH to /<entity set>(<key column>='<value>'), so running the import twice updates instead of

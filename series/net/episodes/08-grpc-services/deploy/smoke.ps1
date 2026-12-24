@@ -16,7 +16,7 @@ function Step([string] $text) { Write-Host "`n== $text" -ForegroundColor Cyan }
 $cli = Join-Path $PSScriptRoot '../src/ProjectRequests.Cli'
 $watcherProject = Join-Path $PSScriptRoot '../src/ProjectRequests.Watcher'
 $sample = Join-Path $cli 'sample-import.csv'
-$log = Join-Path ([IO.Path]::GetTempPath()) "mglab-ep08-watcher-$PID.log"
+$log = Join-Path ([IO.Path]::GetTempPath()) "contoso-ep08-watcher-$PID.log"
 function Invoke-RequestsCli { & dotnet run --no-build --project $cli -- @args 2>&1 | ForEach-Object { "$_" } }
 
 dotnet build $cli -v q -nologo | Out-Null

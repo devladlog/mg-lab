@@ -15,9 +15,10 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 project="$here/../src/ProjectRequests.Api/ProjectRequests.Api.csproj"
 out="$here/out"
 
-RG="${RG:-rg-mglab-net03}"
+PREFIX="${PREFIX:-contoso}"
+RG="${RG:-rg-${PREFIX}-net03}"
 LOCATION="${LOCATION:-westeurope}"
-PLAN="${PLAN:-plan-mglab-net03}"
+PLAN="${PLAN:-plan-${PREFIX}-net03}"
 DB="${DB:-requests}"
 
 package() {

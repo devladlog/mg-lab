@@ -11,9 +11,10 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 project="$here/../src/ExpenseClaims.Api/ExpenseClaims.Api.csproj"
 out="$here/out"
 
-RG="${RG:-rg-mglab-net02}"
+PREFIX="${PREFIX:-contoso}"
+RG="${RG:-rg-${PREFIX}-net02}"
 LOCATION="${LOCATION:-westeurope}"
-PLAN="${PLAN:-plan-mglab-net02}"
+PLAN="${PLAN:-plan-${PREFIX}-net02}"
 
 echo "==> dotnet publish (Release)"
 rm -rf "$out"

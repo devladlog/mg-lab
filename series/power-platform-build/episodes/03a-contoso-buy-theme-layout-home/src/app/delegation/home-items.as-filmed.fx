@@ -1,4 +1,4 @@
-// galRequests.Items as typed on camera in part 3A. Search() is not delegable to Dataverse, so the gallery only ever
+// galRequests.Items as typed during the part 3A demo. Search() is not delegable to Dataverse, so the gallery only ever
 // searched the first 500 rows (the data row limit). Part 3B opens by proving that and replacing it with the delegable
 // Filter + StartsWith pattern now in Src/HomeScreen.pa.yaml (see App.Formulas TabStatuses).
 =SortByColumns(

@@ -4,7 +4,7 @@
 //   - a user-assigned managed identity that trusts ONE GitHub environment (federated credential, OIDC)
 //   - Website Contributor for that identity on this resource group only (can't assign roles, can't touch plans)
 //
-//   az deployment group create -g rg-mglab-devtools-05 -f infra/main.bicep \
+//   az deployment group create -g rg-contoso-devtools-05 -f infra/main.bicep \
 //     -p appName=<unique> githubSubject="$(python3 tools/oidc_subject.py ...)"
 
 @description('Globally unique web app name (becomes <appName>.azurewebsites.net).')

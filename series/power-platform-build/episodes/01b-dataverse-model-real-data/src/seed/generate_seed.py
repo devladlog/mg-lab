@@ -237,7 +237,7 @@ class Seed:
                 return name
         return table[0][0]
 
-    def add_request(self, n, day, requester, dept, site, status, items, owner="labadmin", revision=1, title=None):
+    def add_request(self, n, day, requester, dept, site, status, items, owner="lab-owner", revision=1, title=None):
         r = self.r
         ref = f"XL-{day.year}-{n:05d}"
         cc = f"{dept}-{site}-01"
@@ -298,7 +298,7 @@ class Seed:
                 requester, dept, site, owner = "Alex Demo", "OPS", r.choice(["LIS", "POR"]), "alex"
             else:
                 requester, dept, site = r.choice(self.employees)
-                owner = "labadmin"
+                owner = "lab-owner"
             status = self.status_for((SNAPSHOT - day).days)
             self.add_request(n, day, requester, dept, site, status, self.pick_items(dept), owner)
         # 3 % resubmitted: revision 2 after a rejection, then approved
@@ -518,7 +518,7 @@ def to_csv(rows):
 
 
 def catalog_for_excel_import(items):
-    """The 160 catalog rows with display-name headers, for Import > Import data from Excel on camera."""
+    """The 160 catalog rows with display-name headers, for Import > Import data from Excel in the walkthrough."""
     names = {v: k for k, v in CAT.items()}
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")

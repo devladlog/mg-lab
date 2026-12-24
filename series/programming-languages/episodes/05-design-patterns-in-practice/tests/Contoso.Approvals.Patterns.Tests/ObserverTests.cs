@@ -61,7 +61,7 @@ public class ObserverTests
     [Fact]
     public async Task The_outbox_observer_writes_one_file_for_the_first_approver()
     {
-        var folder = Path.Combine(Path.GetTempPath(), "mglab-ep05-" + Guid.NewGuid().ToString("N"));
+        var folder = Path.Combine(Path.GetTempPath(), "contoso-ep05-" + Guid.NewGuid().ToString("N"));
         try
         {
             using var sp = TestHost.Provider(TestHost.Config(("Outbox:Folder", folder)));

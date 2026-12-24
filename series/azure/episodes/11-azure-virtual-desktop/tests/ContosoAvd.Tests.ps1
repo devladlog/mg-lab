@@ -202,7 +202,7 @@ Describe 'Drain mode' {
             param($HostJson)
             Mock Invoke-AzRest { $script:body = $Body; $arm = $HostJson | ConvertFrom-Json -Depth 30; $arm.properties.allowNewSession = $false; $arm }
             Mock Invoke-AzCli { if ($Arguments[0] -eq 'vm') { '/subscriptions/00000000-0000-0000-0000-000000000000/vm-id' } else { $script:tag = $Arguments; $null } }
-            $result = Set-AvdDrainMode -ResourceGroup 'rg-mglab-azure-11' -HostPool 'hp-contoso-orderdesk' -SessionHost 'avd-desk-0' -On
+            $result = Set-AvdDrainMode -ResourceGroup 'rg-contoso-azure-11' -HostPool 'hp-contoso-orderdesk' -SessionHost 'avd-desk-0' -On
             $script:body.properties.allowNewSession | Should -BeFalse
             $result.AllowNewSession | Should -BeFalse
             $script:tag | Should -Contain 'Merge'

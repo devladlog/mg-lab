@@ -4,7 +4,7 @@
 //  - the developer who runs the agent gets Cognitive Services OpenAI User (data plane only)
 
 @description('Short prefix for resource names (a unique suffix is appended).')
-param prefix string = 'mglab-agent'
+param prefix string = 'contoso-agent'
 param location string = resourceGroup().location
 @description('Object ID of the person (or group) who runs the agent. Empty = no role assignment.')
 param developerPrincipalId string = ''

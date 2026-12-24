@@ -6,7 +6,7 @@
 //  - the developer gets Cognitive Services User (Content Safety) and Cognitive Services OpenAI User (model)
 
 @description('Short prefix for resource names (a unique suffix is appended).')
-param prefix string = 'mglab-rai'
+param prefix string = 'contoso-rai'
 param location string = resourceGroup().location
 @description('Object ID of the person (or group) who runs the gate. Empty = no role assignments.')
 param developerPrincipalId string = ''
