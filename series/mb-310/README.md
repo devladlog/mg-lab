@@ -42,7 +42,7 @@ What changed on 18 August 2026: *implement cost management* was removed, *config
 |---|---|---|---|
 | 1 | MB-310 explained: skills, weights, study plan | Overview | [task card](episodes/01-mb-310-explained/) |
 | 2 | Chart of accounts and financial dimensions | 1 | [task card](episodes/02-chart-of-accounts-financial-dimensions/) |
-| 3 | Ledgers, currencies, calendars and allocations | 1 | coming |
+| 3 | Ledgers, currencies, calendars and allocations | 1 | [task card](episodes/03-ledgers-currencies-calendars-allocations/) |
 | 4 | General journals, controls and Excel entry | 1 | coming |
 | 5 | Cash and bank: reconciliation, forecasts, netting | 1 | coming |
 | 6 | Sales tax and withholding tax setup | 1 | coming |

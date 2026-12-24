@@ -6,6 +6,7 @@ A study series for Exam **MB-230: Microsoft Dynamics 365 Customer Service Functi
 - **Certification:** [Microsoft Certified: Dynamics 365 Customer Service Functional Consultant Associate](https://learn.microsoft.com/credentials/certifications/d365-functional-consultant-customer-service-v3/)
 - **Course:** [MB-230T01](https://learn.microsoft.com/training/courses/mb-230t01) (4 days)
 - **Written guide on devladlog.com:** [Dynamics 365 Customer Service: omnichannel engagement and case management](https://www.devladlog.com/articles/dynamics-365/2025-06-09-dynamics-365-customer-service-omnichannel-case-management/)
+- **Lab kit:** [`lab/`](lab/) seeds the fictional Contoso Bikes Service Desk data the episodes use, checks it and removes it again
 - **Videos:** https://www.devladlog.com/videos/ · [YouTube](https://www.youtube.com/@momentogalatico?sub_confirmation=1)
 
 ## Who it's for
@@ -39,7 +40,7 @@ Functional consultants, Dynamics 365 and Power Platform makers and service-desk 
 |---|---|---|---|
 | 1 | MB-230 explained: skills, weights, study plan, lab | Overview of all 50 sub-skills | [task card](episodes/01-mb-230-explained/) |
 | 2 | Email to case: record rules, resolution, roles, timeline | 1.1.1–1.1.4 | [task card](episodes/02-email-to-case-rules-resolution-roles-timeline/) |
-| 3 | Knowledge management: search, translations, sources | 1.2.1–1.2.5 | coming |
+| 3 | Knowledge management: search, translations, sources | 1.2.1–1.2.5 | [task card and knowledge files](episodes/03-knowledge-search-translations-sources/) · [lab kit](lab/) |
 | 4 | Teams collaboration: chats, calls, suggested contacts | 1.3.1–1.3.4 | coming |
 | 5 | Copilot in service: Ask, summaries, drafts, agents | 1.4.1–1.4.5 | coming |
 | 6 | SLAs: KPIs, SLA items, Power Automate actions, timers | 1.5.1–1.5.6 | coming |

@@ -53,7 +53,7 @@ The learning path also covers approvals (episodes 3 and 4), sharing (5), trouble
 |---|---|---|
 | 1 | The assessment explained: format, tasks and the lab | [task card](episodes/01-the-assessment-explained/) · [lab script](lab/) |
 | 2 | Create triggers: templates, data sources, recurrence, automated | [task card](episodes/02-create-triggers/) |
-| 3 | Actions for notifications: email, Teams and approvals | coming |
+| 3 | Actions for notifications: email, Teams and approvals | [task card and expressions](episodes/03-actions-for-notifications/) |
 | 4 | Conditional logic: trigger conditions, conditions and run after | coming |
 | 5 | Test, troubleshoot and share cloud flows | coming |
 | 6 | Full timed practice run: 12 tasks in 45 minutes | [practice inbox](lab/src/practice/inbox.html) |
