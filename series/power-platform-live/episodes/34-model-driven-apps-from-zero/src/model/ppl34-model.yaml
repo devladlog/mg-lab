@@ -1,0 +1,114 @@
+# PPL-34 "Model-driven apps from zero": the design the episode builds, written down first.
+# Your development environment and lab solution, publisher Contoso Facilities Group (prefix cpr).
+# Fictional Contoso data only. Logical names are what the designers propose from the display names; the lab script reads the
+# real ones back from the tenant (ppl34_lab.py check), and choice option values are never hard-coded.
+app:
+  name: Contoso Facilities Desk
+  unique_name_hint: cpr_ContosoFacilitiesDesk
+  description: Maintenance jobs across Contoso Facilities Group buildings
+  navigation:                       # one area (default), two groups, three pages
+    - group: Work
+      pages:
+        - {type: dashboard, name: Facilities overview}
+        - {type: table, table: cpr_maintenancejob}
+    - group: Reference
+      pages:
+        - {type: table, table: cpr_facility}
+
+tables:
+  cpr_facility:
+    display: Facility
+    plural: Facilities
+    ownership: Organization          # reference data: everyone reads the same buildings
+    primary: {display: Facility name, logical: cpr_name}
+    columns:
+      - {display: City, logical: cpr_city, type: Text}
+      - {display: Floors, logical: cpr_floors, type: Whole number}
+  cpr_maintenancejob:
+    display: Maintenance job
+    plural: Maintenance jobs
+    ownership: User or team          # jobs belong to the technician who owns them (roles use User / Business unit depth)
+    primary: {display: Job title, logical: cpr_name}
+    columns:
+      - {display: Facility, logical: cpr_facility, type: Lookup, target: cpr_facility}
+      - {display: Priority, logical: cpr_priority, type: Choice, options: [Low, Normal, High, Urgent], default: Normal}
+      - {display: Job status, logical: cpr_jobstatus, type: Choice,
+         options: [New, Scheduled, In progress, Done, Cancelled], default: New}
+      - {display: Due date, logical: cpr_duedate, type: Date only}
+      - {display: Estimated hours, logical: cpr_estimatedhours, type: Decimal}
+      - {display: Contractor needed, logical: cpr_contractorneeded, type: Yes/No, default: No}
+      - {display: Contractor, logical: cpr_contractor, type: Text}
+
+forms:
+  cpr_maintenancejob:
+    main:
+      header: [cpr_jobstatus, cpr_priority, cpr_duedate, ownerid]
+      tabs:
+        - name: General
+          sections:
+            - {name: Job, columns: [cpr_name, cpr_facility, cpr_estimatedhours]}
+            - {name: Contractor, columns: [cpr_contractorneeded, cpr_contractor]}
+        - name: Notes
+          sections:
+            - {name: Timeline, components: [Timeline]}
+  cpr_facility:
+    main:
+      header: []
+      tabs:
+        - name: General
+          sections:
+            - {name: Facility, columns: [cpr_name, cpr_city, cpr_floors]}
+            - {name: Open jobs, components: [{subgrid: cpr_maintenancejob, view: Open maintenance jobs}]}
+
+views:
+  cpr_maintenancejob:
+    - name: Open maintenance jobs
+      default: true
+      columns: [cpr_name, cpr_facility, cpr_priority, cpr_jobstatus, cpr_duedate, ownerid]
+      filter: "cpr_jobstatus does not equal Done AND cpr_jobstatus does not equal Cancelled"
+      sort: [{column: cpr_duedate, order: ascending}, {column: cpr_priority, order: descending}]
+    - name: My urgent jobs
+      columns: [cpr_name, cpr_facility, cpr_jobstatus, cpr_duedate]
+      filter: "ownerid equals current user AND cpr_priority equals Urgent"
+      sort: [{column: cpr_duedate, order: ascending}]
+
+charts:
+  cpr_maintenancejob:
+    - {name: Jobs by status, type: Column, column: cpr_name, aggregate: "Count: All", category: cpr_jobstatus}
+    - {name: Jobs by facility and priority, type: Stacked column, column: cpr_name, aggregate: "Count: All",
+       category: cpr_facility, second_category: cpr_priority}
+    - {name: Estimated hours by facility, type: Bar, column: cpr_estimatedhours, aggregate: Sum, category: cpr_facility}
+
+dashboards:
+  - name: Facilities overview
+    layout: 3-column overview
+    components:
+      - {chart: Jobs by status, view: Open maintenance jobs}
+      - {chart: Jobs by facility and priority, view: Open maintenance jobs}
+      - {list: Open maintenance jobs}
+
+business_rules:
+  - name: Contractor details when a contractor is needed
+    table: cpr_maintenancejob
+    scope: All Forms                 # visibility and requirement are form actions
+    if: "cpr_contractorneeded equals Yes"
+    then: [{show: cpr_contractor}, {required: cpr_contractor}]
+    else: [{hide: cpr_contractor}, {not_required: cpr_contractor}]
+  - name: Urgent jobs need a due date
+    table: cpr_maintenancejob
+    scope: Entity                    # the designer's word for table scope: forms and server
+    if: "cpr_priority equals Urgent AND cpr_duedate does not contain data"
+    then: [{error: {column: cpr_duedate, message: "An urgent job needs a due date."}}]
+
+security_role:
+  name: Facilities Technician
+  business_unit: root
+  app_opener: true                  # "Include App Opener privileges for running Model-Driven apps", default On
+  first_pass: {}                     # the gotcha: App Opener only, no privileges on the two custom tables
+  fixed:                             # depth per privilege: User, Business unit, Parent: child business units, Organization
+    cpr_maintenancejob: {Create: User, Read: Business unit, Write: User, Delete: none, Append: User, AppendTo: User,
+                         Assign: none, Share: none}
+    cpr_facility: {Create: none, Read: Organization, Write: none, Delete: none, Append: none, AppendTo: Organization,
+                   Assign: none, Share: none}
+  app_association: Contoso Facilities Desk
+  member: riley.demo

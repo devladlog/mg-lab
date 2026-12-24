@@ -126,6 +126,7 @@ Applied Skills:
 - [Cloud Flows from Zero to Pro: Triggers, Expressions, Data Operations](series/power-platform-live/episodes/09-cloud-flows-zero-to-pro/) · [guide](https://www.devladlog.com/articles/power-automate/2025-01-20-power-automate-cloud-flows-fundamentals/)
 - [Canvas Architecture and UX at Enterprise Scale](series/power-platform-live/episodes/12-canvas-architecture-and-ux-at-enterprise-scale/) · [guide](https://www.devladlog.com/articles/powerapps/2026-11-29-power-platform-build-canvas-theme-layout-home/)
 - [Canvas Apps from Zero](series/power-platform-live/episodes/33-canvas-apps-from-zero/) · [guide](https://www.devladlog.com/articles/powerapps/2026-02-06-canvas-apps-fundamentals-complete-guide-2026/)
+- [Model-Driven Apps from Zero](series/power-platform-live/episodes/34-model-driven-apps-from-zero/) · [guide](https://www.devladlog.com/articles/powerapps/2026-02-10-model-driven-apps-complete-guide-2026/)
 - [Custom Pages in Model-Driven Apps](series/power-platform-live/episodes/37-custom-pages/)
 - [Power Apps in Microsoft Teams](series/power-platform-live/episodes/39-power-apps-in-teams/)
 - [Customize SharePoint List Forms with Power Apps](series/power-platform-live/episodes/40-sharepoint-list-forms/)
