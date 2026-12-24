@@ -45,7 +45,7 @@ Power Platform makers, functional consultants and developers preparing for AB-41
 |---|---|---|---|
 | 1 | AB-410 explained: skills, weights and the lab | Overview | [task card](episodes/01-ab410-explained/) |
 | 2 | Design Power Platform solutions with AI tools | 1.1.1–1.1.5 | [task card](episodes/02-design-solutions-ai-tools/) |
-| 3 | Dataverse tables, columns and relationships | 1.2.1–1.2.5 | coming |
+| 3 | Dataverse tables, columns and relationships | 1.2.1–1.2.5 | [task card](episodes/03-dataverse-tables-columns-relationships/) · [lab script](lab/) |
 | 4 | Prompt columns, row summaries, forms, security | 1.2.6–1.2.10 | coming |
 | 5 | Model-driven apps, dashboards, generative pages | 2.1.1–2.1.7 | coming |
 | 6 | Canvas apps: data, design, variables, components | 2.2.1, 2.2.2, 2.2.4, 2.2.5 | coming |

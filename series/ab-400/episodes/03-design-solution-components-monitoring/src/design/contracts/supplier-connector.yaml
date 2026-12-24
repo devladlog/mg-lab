@@ -1,0 +1,20 @@
+# Contoso Budget Guard component contract (fictional design document, AB-400 Exam Prep #3).
+component: Contoso Supplier API custom connector
+kind: Custom connector (OpenAPI) with policy templates and custom code
+built_in: episode 15
+purpose: "Give flows, apps and agents one definition of the fictional supplier API: lookups and price checks."
+inputs:
+  - name: Operations
+    type: GetSupplier, CheckPrice (OpenAPI definition)
+outputs:
+  - name: Supplier and price data
+    type: JSON, shaped by custom code
+errors:
+  - when: the API answers 4xx or 5xx
+    surface: the action fails with the API's message; callers add retry policies and Catch scopes
+identity:
+  runs_as: the connection (API key today; OAuth with Microsoft Entra ID in episode 15)
+  callers: cloud flows, Budget Desk, agents
+telemetry:
+  what: connector call outcomes in flow run history; API-side logs
+  where: Power Automate run history; the API's own Application Insights

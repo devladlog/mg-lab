@@ -1,0 +1,24 @@
+# Contoso Budget Guard component contract (fictional design document, AB-400 Exam Prep #3).
+component: ReserveBudget plug-in steps on Purchase request
+kind: Dataverse plug-in (synchronous PreValidation check, PostOperation reservation row)
+built_in: episode 4
+purpose: Refuse a save that would take a cost centre over budget, for every caller, before the transaction starts.
+inputs:
+  - name: Target
+    type: cpr_purchaserequest (Create, Update of cpr_status and cpr_costcentreid)
+  - name: PreImage
+    type: previous status and cost centre (Update only)
+outputs:
+  - name: Budget reservation row
+    type: cpr_budgetreservation, written in PostOperation
+errors:
+  - when: the request would exceed the remaining budget
+    surface: InvalidPluginExecutionException in PreValidation; the save fails with the reason, nothing is written
+  - when: the cost centre can't be read
+    surface: InvalidPluginExecutionException naming the cost centre; the caller retries or fixes the lookup
+identity:
+  runs_as: the calling user (step without impersonation); reads cost centres with the caller's privileges
+  callers: every Create and Update, from apps, flows, imports and integrations
+telemetry:
+  what: ILogger trace per rejection with the rule that fired and the compared values
+  where: Application Insights; the plug-in trace log (All) during development only

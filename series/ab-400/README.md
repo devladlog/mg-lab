@@ -42,7 +42,7 @@ Power Platform, .NET and TypeScript developers preparing for AB-400, and PL-400 
 |---|---|---|---|
 | 1 | The AB-400 exam explained: skills, weights, study plan | Overview | [task card](episodes/01-ab-400-exam-explained/) |
 | 2 | Design the technical architecture | 1.1 | [task card](episodes/02-design-technical-architecture/) |
-| 3 | Design solution components and monitoring | 1.2 | coming |
+| 3 | Design solution components and monitoring | 1.2 | [task card and contracts](episodes/03-design-solution-components-monitoring/) |
 | 4 | Dataverse plug-ins: pipeline, context, images | 3.1 | coming |
 | 5 | Custom APIs, business events, managed identity | 3.1 | coming |
 | 6 | Dataverse APIs: Web API, SDKs, limits, OAuth | 3.2 | coming |

@@ -42,7 +42,7 @@ People starting with Microsoft Power Platform: business users, new makers, stude
 |---|---|---|---|
 | 1 | PL-900 explained: format, skills and a study plan | Overview of all five areas | [task card](episodes/01-pl-900-explained/) |
 | 2 | The business value of Power Platform | 1.1–1.7 | [task card](episodes/02-business-value-power-platform/) |
-| 3 | Dataverse: tables, relationships, forms, logic | 2.1–2.5 | coming |
+| 3 | Dataverse: tables, relationships, forms, logic | 2.1–2.5 | [task card and data files](episodes/03-dataverse-tables-relationships-forms-logic/) |
 | 4 | Environments, security, monitoring, pipelines | 2.6–2.10 | coming |
 | 5 | Canvas, model-driven, plans and code apps | 3.1–3.4 | coming |
 | 6 | Build apps with Copilot, and what replaced Vibe | 3.5–3.7 | coming |

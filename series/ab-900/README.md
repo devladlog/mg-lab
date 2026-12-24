@@ -39,7 +39,7 @@ Beginning IT pros, Microsoft 365 admins and consultants preparing for AB-900, an
 |---|---|---|---|
 | 1 | AB-900 explained: exam, skills, study plan and our lab | Overview | [task card](episodes/01-ab-900-explained/) |
 | 2 | Licenses, Exchange, SharePoint and Teams: core objects | 1.1.1–1.1.6 | [task card](episodes/02-core-objects-licenses-exchange-sharepoint-teams/) |
-| 3 | Zero Trust, authentication and Microsoft Defender XDR | 1.2.1–1.2.5 | coming |
+| 3 | Zero Trust, authentication and Microsoft Defender XDR | 1.2.1–1.2.5 | [task card](episodes/03-zero-trust-authentication-defender-xdr/) |
 | 4 | Entra ID: Conditional Access, SSO, PIM and audit logs | 1.3.1–1.3.9 | coming |
 | 5 | Purview basics: labels, DLP, retention, classification | 2.1.1–2.1.4 | coming |
 | 6 | Copilot data access: Graph, permissions, responsible AI | 2.2.1–2.2.4 | coming |

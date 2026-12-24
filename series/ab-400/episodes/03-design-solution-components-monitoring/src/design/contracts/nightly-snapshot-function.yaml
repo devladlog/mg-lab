@@ -1,0 +1,20 @@
+# Contoso Budget Guard component contract (fictional design document, AB-400 Exam Prep #3).
+component: Nightly budget snapshot
+kind: Azure Function (timer trigger)
+built_in: episode 7
+purpose: Write one budget snapshot per cost centre every night, outside any plug-in's time limit.
+inputs:
+  - name: Schedule
+    type: timer trigger, once a night
+outputs:
+  - name: Snapshot rows
+    type: budget events with a time to live
+errors:
+  - when: Dataverse answers 429
+    surface: wait for Retry-After, retry, and log the delay
+identity:
+  runs_as: the Function App's managed identity, set up in Dataverse as an application user
+  callers: the timer
+telemetry:
+  what: one trace per run with counts and duration
+  where: Application Insights (the Function App's own resource)

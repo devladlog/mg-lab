@@ -50,7 +50,7 @@ Solution architects, senior functional and technical consultants and technical l
 |---|---|---|---|
 | 1 | AB-100 explained: skills, prerequisites, format | Overview | [task card](episodes/01-ab100-exam-explained/) |
 | 2 | Requirements, data readiness and AI strategy | 1.1.1–1.1.3, 1.2.1, 1.2.2, 1.2.12 | [task card](episodes/02-requirements-data-readiness-ai-strategy/) |
-| 3 | Copilot, Copilot Studio or Foundry? | 1.2.3–1.2.7, 1.2.13 | coming |
+| 3 | Copilot, Copilot Studio or Foundry? | 1.2.3–1.2.7, 1.2.13 | [task card and agent sheet](episodes/03-copilot-copilot-studio-or-foundry/) |
 | 4 | Custom models, SLMs and prompt libraries | 1.2.8–1.2.11, 2.2.1 | coming |
 | 5 | ROI, TCO, build vs buy and model router | 1.3.1–1.3.4 | coming |
 | 6 | Task, autonomous and prompt agents | 2.1.5–2.1.7, 2.1.10, 2.1.14 | coming |

@@ -1,0 +1,30 @@
+# Contoso Budget Guard component contract (fictional design document, AB-400 Exam Prep #3).
+component: cpr_ReserveBudget custom API
+kind: Dataverse custom API (action), backed by a plug-in
+built_in: episode 5
+purpose: Reserve part of a cost centre's remaining budget for a purchase request, or refuse with a reason.
+inputs:
+  - name: Request
+    type: EntityReference to cpr_purchaserequest
+    rules: required; the request is Submitted
+  - name: Amount
+    type: Money (EUR)
+    rules: required; greater than zero
+outputs:
+  - name: Reserved
+    type: Boolean
+  - name: Remaining
+    type: Money (EUR), after the reservation
+  - name: Reason
+    type: String; empty when Reserved is true
+errors:
+  - when: the request isn't Submitted, or Amount isn't positive
+    surface: InvalidPluginExecutionException with a readable message (HTTP 400 for Web API callers)
+  - when: the cost centre would go over budget
+    surface: no exception; Reserved is false and Reason says why, so every caller can show it
+identity:
+  runs_as: the calling user; privileges come from the caller's roles (AB400 Budget Analyst for analysts)
+  callers: Budget Desk code app, the AB400 budget check flow, the Budget Advisor agent
+telemetry:
+  what: one ILogger trace per call with request number, amount and outcome; no personal data
+  where: Application Insights (environment data export); the plug-in trace log while developing

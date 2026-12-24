@@ -1,0 +1,22 @@
+# Contoso Budget Guard component contract (fictional design document, AB-400 Exam Prep #3).
+component: Contoso Budget Desk
+kind: Power Apps code app (React, TypeScript)
+built_in: episodes 11 and 12
+purpose: "A developer-owned interface for budget analysts: requests, cost centres and reservations in one place."
+inputs:
+  - name: Dataverse tables
+    type: purchase requests, cost centres, budget events
+  - name: Environment variable
+    type: data source settings per environment
+outputs:
+  - name: Reservation requests
+    type: calls cpr_ReserveBudget; starts the flow Request budget increase
+errors:
+  - when: a data request fails
+    surface: an inline message; Monitor's data request success rate falls
+identity:
+  runs_as: the signed-in user (Microsoft Entra ID), with the app's connections
+  callers: budget analysts
+telemetry:
+  what: page views, data request timings, custom events
+  where: Application Insights (code app SDK, allowed in connect-src); Power Platform Monitor

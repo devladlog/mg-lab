@@ -1,0 +1,22 @@
+# Contoso Budget Guard component contract (fictional design document, AB-400 Exam Prep #3).
+component: AB400 Budget check on submit (cloud flow) and AB400 Notify budget owner (child flow)
+kind: Power Automate automated cloud flow with a child flow
+built_in: episode 8
+purpose: When a High or Urgent request is submitted, compare its lines with the remaining budget and record the result.
+inputs:
+  - name: Trigger
+    type: Dataverse row modified, column cpr_status, filter Submitted; trigger condition High or Urgent
+outputs:
+  - name: Approval log row
+    type: cpr_approvallog, written by the child flow (or by Catch on failure)
+errors:
+  - when: a Dataverse call fails for a moment
+    surface: exponential retry policy, then the Catch scope
+  - when: the Try scope fails
+    surface: Catch logs the failed action from result('Try') and Terminate marks the run Failed
+identity:
+  runs_as: the flow's Dataverse connection (the lab owner in the lab; a service principal in production)
+  callers: Dataverse events only
+telemetry:
+  what: run history; cloud flow success rate
+  where: Power Automate run history and Power Platform Monitor; a monitor alert in a managed environment

@@ -46,7 +46,7 @@ Power Platform developers, advanced makers and consultants preparing for AB-620 
 |---|---|---|---|
 | 1 | AB-620 explained: the new December 2026 outline | Overview | [task card and lab files](episodes/01-ab620-exam-explained/) |
 | 2 | Plan agent integrations, identity and audiences | 1 | [task card](episodes/02-plan-integrations-identity-audiences/) |
-| 3 | Agent instructions, safety, memory and models | 1 | coming |
+| 3 | Agent instructions, safety, memory and models | 1 | [task card, instructions and policies](episodes/03-instructions-safety-memory-models/) |
 | 4 | Agent channels, responsible AI and governance | 1 | coming |
 | 5 | Agent skills: create, upload, reference | 1 | coming |
 | 6 | Copilot Studio workflows: inputs, outputs, tools | 1, 2 | coming |

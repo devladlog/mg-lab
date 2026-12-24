@@ -1,0 +1,24 @@
+# Contoso Budget Guard component contract (fictional design document, AB-400 Exam Prep #3).
+component: ErpSync and the Python sync tools
+kind: .NET 10 console and Python scripts (Dataverse SDKs)
+built_in: episode 14
+purpose: Load the fictional ERP's supplier export by alternate key and read changes back with change tracking.
+inputs:
+  - name: ERP export
+    type: JSON file of suppliers (code, name, country, category, payment terms, blocked)
+outputs:
+  - name: ERP supplier rows
+    type: cpr_erpsupplier, upserted by cpr_erpcode
+  - name: Change token
+    type: data token or delta link, stored locally after a complete read
+errors:
+  - when: one code appears twice in a batch
+    surface: UpsertMultiple fails the request; nothing in that batch is saved
+  - when: the stored token is older than the change tracking window
+    surface: an exception; the job starts over with a full read
+identity:
+  runs_as: the lab owner through the Azure CLI in the lab; an application user in production
+  callers: a scheduled job
+telemetry:
+  what: counts and timings per batch; never ids, URLs or tokens
+  where: console output today; Application Insights for a production job

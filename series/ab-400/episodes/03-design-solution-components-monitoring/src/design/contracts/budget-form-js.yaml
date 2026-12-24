@@ -1,0 +1,20 @@
+# Contoso Budget Guard component contract (fictional design document, AB-400 Exam Prep #3).
+component: AB400 Budget form script (cpr_ab400/budgetform.js)
+kind: Client script (web resource) on the Purchase request main form
+built_in: episode 9
+purpose: Guide the user while they type; it never enforces a rule (the plug-in does).
+inputs:
+  - name: Form events
+    type: OnLoad, OnSave, OnChange of cpr_priority and cpr_neededby, PreSearch of cpr_costcentreid
+outputs:
+  - name: Notifications
+    type: field, form and global notifications; a confirm dialog
+errors:
+  - when: a Web API call fails
+    surface: an error dialog; the form stays usable, and the server-side rule still applies
+identity:
+  runs_as: the signed-in user in the browser
+  callers: model-driven app AB400 Budget Hub
+telemetry:
+  what: console warnings while developing; Monitor metrics for the app (app open success rate)
+  where: browser DevTools and Live monitor; Power Platform Monitor
