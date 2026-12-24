@@ -1,0 +1,94 @@
+# PPL37 Requests board: a full custom page in the site map of PPL37 Request Desk (Pages > Add page > Custom page).
+# Navigation out of the page uses Power Fx Navigate (Learn: Use Power Fx in a custom page): a record opens its default
+# main form, Defaults() opens a new record, a view reference opens that view. Navigate always opens inline, never a
+# dialog, and has no effect in Studio preview: test it in the published app.
+App:
+  Properties:
+    MinScreenWidth: =200
+    MinScreenHeight: =200
+    Formulas: |-
+      =OpenStatuses = [
+          'Status (Purchase requests)'.Submitted,
+          'Status (Purchase requests)'.'Manager approval',
+          'Status (Purchase requests)'.'Finance approval',
+          'Status (Purchase requests)'.Approved,
+          'Status (Purchase requests)'.Sourcing,
+          'Status (Purchase requests)'.Ordered
+      ];
+Screens:
+  BoardScreen:
+    Children:
+      - conBoard:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+          Children:
+            - conBoardHeader:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutGap: =8
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  Height: =56
+                  FillPortions: =0   # keeps its own height inside the vertical root (otherwise it fills like the gallery)
+                Children:
+                  - lblBoardTitle:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Text: ="Open requests by needed-by date"
+                        Size: =12.75
+                        FontWeight: =FontWeight.Semibold
+                        FillPortions: =1
+                  - btnOverdue:
+                      Control: ModernButton@1.0.0
+                      Properties:
+                        Text: ="Overdue view"
+                        Appearance: =ButtonAppearance.Secondary
+                        OnSelect: =Navigate('Purchase requests (Views)'.Overdue)
+                  - btnNewRequest:
+                      Control: ModernButton@1.0.0
+                      Properties:
+                        Text: ="New request"
+                        Appearance: =ButtonAppearance.Primary
+                        OnSelect: =Navigate(Defaults('Purchase requests'))
+            - galBoard:
+                Control: Gallery
+                Variant: Vertical
+                Properties:
+                  Items: |-
+                    =SortByColumns(Filter('Purchase requests', cpr_status in OpenStatuses), "cpr_neededby", SortOrder.Ascending)
+                  TemplateSize: =64
+                  FillPortions: =1
+                  OnSelect: =Navigate(ThisItem)
+                Children:
+                  - lblBoardRequest:
+                      Control: Label
+                      Properties:
+                        Text: =ThisItem.'Request number' & "  " & ThisItem.Title
+                        X: =16
+                        Width: =Parent.TemplateWidth * 0.6
+                        Height: =32
+                  - lblBoardStatus:
+                      Control: Label
+                      Properties:
+                        Text: =Text(ThisItem.cpr_status)
+                        X: =Parent.TemplateWidth * 0.6 + 16
+                        Width: =Parent.TemplateWidth * 0.4 - 32
+                        Height: =32
+                  - lblBoardDate:
+                      Control: Label
+                      Properties:
+                        Text: ="Needed by " & Text(ThisItem.'Needed by', "dd mmm yyyy")
+                        X: =16
+                        Y: =32
+                        Width: =Parent.TemplateWidth - 32
+                        Height: =28

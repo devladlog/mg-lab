@@ -60,6 +60,32 @@ All lab data is fictional (Contoso).
 - [Profiling a slow .NET report with dotnet-counters and dotnet-trace](series/developer-tools/episodes/10-performance-profiling-tools/) · [article](https://www.devladlog.com/articles/developer-tools/2026-12-20-performance-profiling-tools-complete-guide-2026/)
 - [Visual Studio Tips That Live in the Repository](series/developer-tools/episodes/12-visual-studio-tips-tricks/) · [article](https://www.devladlog.com/articles/developer-tools/2026-11-21-visual-studio-tips-tricks-complete-guide-2026/)
 
+## Exam Prep (DEVLADLOG)
+
+Study series for Microsoft certification exams and Applied Skills assessments. Each series folder has the plan (who it's for, the episodes, every skill mapped to an episode, what you need), and each episode folder has a task card you can repeat in your own trial, with the Microsoft Learn pages used. Not affiliated with or endorsed by Microsoft; the practice questions are our own.
+
+- [PL-900 Microsoft Power Platform Fundamentals](series/pl-900/)
+- [AB-900 Microsoft 365 Copilot and Agent Administration Fundamentals](series/ab-900/)
+- [AB-410 Intelligent Applications Builder](series/ab-410/)
+- [AB-400 Power Platform Developer Associate](series/ab-400/)
+- [AB-620 AI Agent Builder](series/ab-620/)
+- [AB-100 Agentic AI Business Solutions Architect](series/ab-100/)
+- [AB-210 Dynamics 365 Sales AI Consultant](series/ab-210/)
+- [AB-250 Dynamics 365 Contact Center AI Engineer](series/ab-250/)
+- [MB-230 Dynamics 365 Customer Service Functional Consultant](series/mb-230/)
+- [MB-310 Dynamics 365 Finance Functional Consultant](series/mb-310/)
+- [MB-330 Dynamics 365 Supply Chain Management Functional Consultant (last call before 1 February 2027)](series/mb-330/)
+- [MB-500 Finance and Operations Apps Developer](series/mb-500/)
+- [MB-800 Business Central Functional Consultant](series/mb-800/)
+- [MB-820 Business Central Developer](series/mb-820/)
+
+Applied Skills:
+
+- [Create and manage automated processes by using Power Automate (PL-7002)](series/as-power-automate/) · [lab script and practice material](series/as-power-automate/lab/)
+- [Build an agent in Microsoft Copilot Studio (APL-6006)](series/as-copilot-studio-agent/)
+- [Create and manage canvas apps with Power Apps (PL-7001)](series/as-canvas-apps/) · [task cards and lab scripts](series/as-canvas-apps/lab/)
+- [Enhance agents with autonomous capabilities (APL-6000)](series/as-autonomous-agents/) · [lab script, documents and flow specifications](series/as-autonomous-agents/lab/)
+
 ## Microsoft Live
 
 - [ASP.NET Core Minimal APIs and the Rate Limiter Order Bug](series/microsoft-live/episodes/36-aspnet-core-apis-minimal-to-web-apis/) · [article](https://www.devladlog.com/articles/dotnet/2026-05-05-minimal-apis-complete-guide-2026/)
@@ -97,6 +123,12 @@ All lab data is fictional (Contoso).
 
 - [Dynamics 365 Sales: One Deal from Lead to Won, Step by Step](series/power-platform-live/episodes/01-dynamics-365-sales-lead-to-won-deal/) · [article](https://www.devladlog.com/articles/dynamics-365/2026-11-29-dynamics-365-sales-lead-to-won-deal/)
 - [Customizing Dynamics 365 Sales Hub Without Breaking Updates](series/power-platform-live/episodes/02-customizing-a-first-party-app/) · [article](https://www.devladlog.com/articles/dynamics-365/2026-11-29-customizing-a-first-party-dynamics-365-app/)
+- [Cloud Flows from Zero to Pro: Triggers, Expressions, Data Operations](series/power-platform-live/episodes/09-cloud-flows-zero-to-pro/) · [guide](https://www.devladlog.com/articles/power-automate/2025-01-20-power-automate-cloud-flows-fundamentals/)
+- [Canvas Architecture and UX at Enterprise Scale](series/power-platform-live/episodes/12-canvas-architecture-and-ux-at-enterprise-scale/) · [guide](https://www.devladlog.com/articles/powerapps/2026-11-29-power-platform-build-canvas-theme-layout-home/)
+- [Canvas Apps from Zero](series/power-platform-live/episodes/33-canvas-apps-from-zero/) · [guide](https://www.devladlog.com/articles/powerapps/2026-02-06-canvas-apps-fundamentals-complete-guide-2026/)
+- [Custom Pages in Model-Driven Apps](series/power-platform-live/episodes/37-custom-pages/)
+- [Power Apps in Microsoft Teams](series/power-platform-live/episodes/39-power-apps-in-teams/)
+- [Customize SharePoint List Forms with Power Apps](series/power-platform-live/episodes/40-sharepoint-list-forms/)
 
 ## Programming Languages
 

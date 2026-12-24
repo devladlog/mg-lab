@@ -1,0 +1,165 @@
+{
+  "properties": {
+    "connectionReferences": {},
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "Requests JSON",
+                  "type": "string",
+                  "x-ms-dynamically-added": true
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Requests": {
+          "type": "Compose",
+          "inputs": "@json(triggerBody()?['text'])",
+          "runAfter": {}
+        },
+        "Initialize_total": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "total",
+                "type": "float",
+                "value": 0
+              }
+            ]
+          },
+          "runAfter": {
+            "Requests": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Initialize_numbers": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "numbers",
+                "type": "array",
+                "value": []
+              }
+            ]
+          },
+          "runAfter": {
+            "Initialize_total": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Apply_to_each": {
+          "type": "Foreach",
+          "foreach": "@outputs('Requests')",
+          "runAfter": {
+            "Initialize_numbers": [
+              "Succeeded"
+            ]
+          },
+          "actions": {
+            "Add_to_total": {
+              "type": "IncrementVariable",
+              "inputs": {
+                "name": "total",
+                "value": "@items('Apply_to_each')?['total']"
+              },
+              "runAfter": {}
+            },
+            "Append_number": {
+              "type": "AppendToArrayVariable",
+              "inputs": {
+                "name": "numbers",
+                "value": "@items('Apply_to_each')?['number']"
+              },
+              "runAfter": {
+                "Add_to_total": [
+                  "Succeeded"
+                ]
+              }
+            }
+          }
+        },
+        "Loop_result": {
+          "type": "Compose",
+          "inputs": {
+            "total": "@variables('total')",
+            "numbers": "@variables('numbers')"
+          },
+          "runAfter": {
+            "Apply_to_each": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Select_totals": {
+          "type": "Select",
+          "inputs": {
+            "from": "@outputs('Requests')",
+            "select": "@item()?['total']"
+          },
+          "runAfter": {
+            "Requests": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Select_result": {
+          "type": "Compose",
+          "inputs": {
+            "count": "@length(body('Select_totals'))",
+            "numbers": "@body('Select_numbers2')"
+          },
+          "runAfter": {
+            "Select_numbers2": [
+              "Succeeded"
+            ],
+            "Select_totals": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Select_numbers2": {
+          "type": "Select",
+          "inputs": {
+            "from": "@outputs('Requests')",
+            "select": "@item()?['number']"
+          },
+          "runAfter": {
+            "Requests": [
+              "Succeeded"
+            ]
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

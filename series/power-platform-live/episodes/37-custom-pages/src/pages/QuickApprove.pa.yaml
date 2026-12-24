@@ -1,0 +1,86 @@
+# PPL37 Quick approve: a custom page opened as a centered dialog by Cpr.Ppl37.openQuickApprove (navigateTo, target 2).
+# Record context arrives as Param("entityName") and Param("recordId") (Learn: navigateTo, custom page object).
+# One screen (the custom page default). Back() closes the dialog (Learn: Use Power Fx in a custom page).
+# Data source: Purchase requests (Dataverse). Status is addressed by its logical name cpr_status, as in the build-along.
+App:
+  Properties:
+    MinScreenWidth: =200
+    MinScreenHeight: =200
+    OnStart: |-
+      =Set(varRequest,
+          If(IsBlank(Param("recordId")),
+              First('Purchase requests'),
+              LookUp('Purchase requests', 'Purchase request' = GUID(Param("recordId")))))
+    Formulas: |-
+      =CanApprove = varRequest.cpr_status in [
+          'Status (Purchase requests)'.'Manager approval',
+          'Status (Purchase requests)'.'Finance approval'
+      ];
+Screens:
+  ApproveScreen:
+    Children:
+      - conApprove:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutGap: =12
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =16
+            PaddingBottom: =16
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+          Children:
+            - lblApproveTitle:
+                Control: ModernText@1.0.0
+                Properties:
+                  Text: =varRequest.'Request number' & "  " & varRequest.Title
+                  Size: =12.75        # target 17 / 1.33 (Learn: custom page text is upscaled 1.33)
+                  FontWeight: =FontWeight.Semibold
+                  Height: =32
+            - frmRequest:
+                Control: Form
+                Variant: Classic
+                Layout: Vertical   # required by Studio's paste (PA1011)
+                Properties:
+                  DataSource: ='Purchase requests'
+                  Item: =varRequest
+                  DefaultMode: =FormMode.View
+                  FillPortions: =1
+            - lblNotApprovable:
+                Control: ModernText@1.0.0
+                Properties:
+                  Text: ="Only requests in manager or finance approval can be approved here."
+                  Visible: =!CanApprove
+                  Size: =10.52
+                  Height: =28
+            - conButtons:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutJustifyContent: =LayoutJustifyContent.End
+                  LayoutGap: =8
+                  Height: =48
+                  FillPortions: =0   # keeps its own height inside the vertical root
+                Children:
+                  - btnCancel:
+                      Control: ModernButton@1.0.0
+                      Properties:
+                        Text: ="Cancel"
+                        Appearance: =ButtonAppearance.Secondary
+                        OnSelect: =Back()
+                  - btnApprove:
+                      Control: ModernButton@1.0.0
+                      Properties:
+                        Text: ="Approve"
+                        Appearance: =ButtonAppearance.Primary
+                        DisplayMode: =If(CanApprove, DisplayMode.Edit, DisplayMode.Disabled)
+                        OnSelect: |-
+                          =Patch('Purchase requests', varRequest, {cpr_status: 'Status (Purchase requests)'.Approved});
+                          Notify("Request approved", NotificationType.Success);
+                          Back()

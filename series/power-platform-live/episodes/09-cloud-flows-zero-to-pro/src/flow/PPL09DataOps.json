@@ -1,0 +1,198 @@
+{
+  "properties": {
+    "connectionReferences": {},
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "Requests JSON",
+                  "type": "string",
+                  "x-ms-dynamically-added": true
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Requests": {
+          "type": "Compose",
+          "inputs": "@json(triggerBody()?['text'])",
+          "runAfter": {}
+        },
+        "Parse_requests": {
+          "type": "ParseJson",
+          "inputs": {
+            "content": "@outputs('Requests')",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "number": {
+                    "type": "string"
+                  },
+                  "site": {
+                    "type": "string"
+                  },
+                  "total": {
+                    "type": "number"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "neededBy": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "number",
+                  "site",
+                  "total",
+                  "status"
+                ]
+              }
+            }
+          },
+          "runAfter": {
+            "Requests": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Submitted_in_Porto": {
+          "type": "Query",
+          "inputs": {
+            "from": "@body('Parse_requests')",
+            "where": "@and(equals(item()?['status'], 'Submitted'), equals(item()?['site'], 'Porto'))"
+          },
+          "runAfter": {
+            "Parse_requests": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Submitted_in_Porto_any_case": {
+          "type": "Query",
+          "inputs": {
+            "from": "@body('Parse_requests')",
+            "where": "@and(equals(item()?['status'], 'Submitted'), equals(toLower(item()?['site']), 'porto'))"
+          },
+          "runAfter": {
+            "Parse_requests": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Select_lines": {
+          "type": "Select",
+          "inputs": {
+            "from": "@body('Submitted_in_Porto_any_case')",
+            "select": {
+              "Request": "@item()?['number']",
+              "Total": "@item()?['total']",
+              "Needed by": "@coalesce(item()?['neededBy'], 'not set')"
+            }
+          },
+          "runAfter": {
+            "Submitted_in_Porto_any_case": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Select_numbers": {
+          "type": "Select",
+          "inputs": {
+            "from": "@body('Submitted_in_Porto_any_case')",
+            "select": "@item()?['number']"
+          },
+          "runAfter": {
+            "Submitted_in_Porto_any_case": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Join_numbers": {
+          "type": "Join",
+          "inputs": {
+            "from": "@body('Select_numbers')",
+            "joinWith": ", "
+          },
+          "runAfter": {
+            "Select_numbers": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Create_CSV_table": {
+          "type": "Table",
+          "inputs": {
+            "from": "@body('Select_lines')",
+            "format": "CSV"
+          },
+          "runAfter": {
+            "Select_lines": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Create_HTML_table": {
+          "type": "Table",
+          "inputs": {
+            "from": "@body('Select_lines')",
+            "format": "HTML"
+          },
+          "runAfter": {
+            "Select_lines": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Count_exact_case": {
+          "type": "Compose",
+          "inputs": "@length(body('Submitted_in_Porto'))",
+          "runAfter": {
+            "Submitted_in_Porto": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Count_any_case": {
+          "type": "Compose",
+          "inputs": "@length(body('Submitted_in_Porto_any_case'))",
+          "runAfter": {
+            "Submitted_in_Porto_any_case": [
+              "Succeeded"
+            ]
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

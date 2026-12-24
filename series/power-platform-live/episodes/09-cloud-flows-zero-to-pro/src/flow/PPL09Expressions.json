@@ -1,0 +1,140 @@
+{
+  "properties": {
+    "connectionReferences": {},
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "Requests JSON",
+                  "type": "string",
+                  "x-ms-dynamically-added": true
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Requests": {
+          "type": "Compose",
+          "inputs": "@json(triggerBody()?['text'])",
+          "runAfter": {}
+        },
+        "First_number": {
+          "type": "Compose",
+          "inputs": "@first(outputs('Requests'))?['number']",
+          "runAfter": {
+            "Requests": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Count": {
+          "type": "Compose",
+          "inputs": "@length(outputs('Requests'))",
+          "runAfter": {
+            "Requests": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Site_upper": {
+          "type": "Compose",
+          "inputs": "@toUpper(first(outputs('Requests'))?['site'])",
+          "runAfter": {
+            "Requests": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Number_digits": {
+          "type": "Compose",
+          "inputs": "@substring(first(outputs('Requests'))?['number'], 3, 5)",
+          "runAfter": {
+            "Requests": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Needed_or_default": {
+          "type": "Compose",
+          "inputs": "@coalesce(outputs('Requests')[1]?['neededBy'], 'not set')",
+          "runAfter": {
+            "Requests": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Needed_formatted": {
+          "type": "Compose",
+          "inputs": "@formatDateTime(first(outputs('Requests'))?['neededBy'], 'dd/MM/yyyy')",
+          "runAfter": {
+            "Requests": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Due_in_30_days": {
+          "type": "Compose",
+          "inputs": "@formatDateTime(addDays(utcNow(), 30), 'yyyy-MM-dd')",
+          "runAfter": {}
+        },
+        "Is_big": {
+          "type": "Compose",
+          "inputs": "@and(greater(first(outputs('Requests'))?['total'], 1000), equals(first(outputs('Requests'))?['status'], 'Submitted'))",
+          "runAfter": {
+            "Requests": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Label": {
+          "type": "Compose",
+          "inputs": "@if(greater(first(outputs('Requests'))?['total'], 1000), 'needs finance approval', 'manager only')",
+          "runAfter": {
+            "Requests": [
+              "Succeeded"
+            ]
+          }
+        },
+        "First_two": {
+          "type": "Compose",
+          "inputs": "@take(outputs('Requests'), 2)",
+          "runAfter": {
+            "Requests": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Sites": {
+          "type": "Compose",
+          "inputs": "@union(createArray('Porto', 'Lisbon'), createArray('Lisbon', 'Faro'))",
+          "runAfter": {}
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

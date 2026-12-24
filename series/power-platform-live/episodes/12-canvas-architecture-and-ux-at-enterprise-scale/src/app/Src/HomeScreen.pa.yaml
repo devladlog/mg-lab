@@ -1,0 +1,144 @@
+# Home: the responsive shell every screen of the app repeats.
+#   conShell   horizontal container filling the screen: side navigation + main column
+#   conNav     side navigation, visible from ScreenSize.Medium; on a phone the header's menu button replaces it
+#   conMain    vertical container: header, then the open requests in a gallery that fills the rest (FillPortions 1)
+Screens:
+  HomeScreen:
+    Properties:
+      Fill: =Brand.Surface
+    Children:
+      - conShell:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+          Children:
+            - conNav:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =4
+                  PaddingTop: =16
+                  Fill: =Brand.Navy
+                  Visible: =HomeScreen.Size >= ScreenSize.Medium || showMenu
+                  FillPortions: =0
+                  Width: =NavWidth
+                Children:
+                  - galNav:
+                      Control: Gallery
+                      Variant: Vertical
+                      Properties:
+                        Items: =NavItems
+                        TemplateSize: =48
+                        FillPortions: =1
+                        OnSelect: =Set(showMenu, false); Navigate(ThisItem.Target, ScreenTransition.None)
+                      Children:
+                        - btnNav:
+                            Control: ModernButton@1.0.0
+                            Properties:
+                              Text: =ThisItem.Label
+                              Icon: =ThisItem.Icon
+                              Appearance: =ButtonAppearance.Subtle
+                              Color: =Brand.White
+                              AccessibleLabel: ="Go to " & ThisItem.Label
+                              OnSelect: =Select(Parent)
+                              Width: =Parent.TemplateWidth - 16
+                              Height: =40
+            - conMain:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  FillPortions: =1
+                Children:
+                  - conHeader:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutGap: =12
+                        PaddingLeft: =16
+                        PaddingRight: =16
+                        Fill: =Brand.Navy
+                        FillPortions: =0
+                        Height: =HeaderHeight
+                      Children:
+                        - btnMenu:
+                            Control: ModernButton@1.0.0
+                            Properties:
+                              Text: ="Menu"
+                              Icon: ="Navigation"
+                              Layout: =ButtonLayout.IconOnly
+                              Appearance: =ButtonAppearance.Subtle
+                              Color: =Brand.White
+                              Visible: =HomeScreen.Size < ScreenSize.Medium
+                              AccessibleLabel: ="Open the navigation"
+                              OnSelect: =Set(showMenu, !showMenu)
+                              Width: =44
+                              Height: =44
+                        - lblTitle:
+                            Control: ModernText@1.0.0
+                            Properties:
+                              Text: ="Open requests"
+                              FontWeight: =FontWeight.Semibold
+                              Size: =18
+                              Color: =Brand.White
+                              FillPortions: =1
+                              Height: =40
+                        - lblCount:
+                            Control: ModernText@1.0.0
+                            Properties:
+                              Text: =CountRows(galRequests.AllItems) & " loaded"
+                              Color: =Brand.Muted
+                              Visible: =HomeScreen.Size >= ScreenSize.Large
+                              Width: =120
+                              Height: =40
+                  - galRequests:
+                      Control: Gallery
+                      Variant: Vertical
+                      Properties:
+                        Items: |-
+                          =SortByColumns(
+                              Filter('Purchase requests', cpr_status in OpenStatuses),
+                              "cpr_neededby", SortOrder.Ascending)
+                        TemplateSize: =If(HomeScreen.Size >= ScreenSize.Medium, 64, 88)
+                        TemplatePadding: =4
+                        FillPortions: =1
+                        OnSelect: |-
+                          =Navigate(DetailScreen, ScreenTransition.Cover, { request: ThisItem })
+                      Children:
+                        - recRowSelect:
+                            Control: Rectangle
+                            Properties:
+                              Fill: =Color.Transparent
+                              OnSelect: =Select(Parent)
+                              X: =0
+                              Y: =0
+                              Width: =Parent.TemplateWidth
+                              Height: =Parent.TemplateHeight
+                        - lblRequest:
+                            Control: ModernText@1.0.0
+                            Properties:
+                              Text: =ThisItem.'Request number' & "  " & ThisItem.Title
+                              FontWeight: =FontWeight.Semibold
+                              X: =12
+                              Y: =8
+                              Width: =Parent.TemplateWidth - 24
+                              Height: =28
+                        - lblNeeded:
+                            Control: ModernText@1.0.0
+                            Properties:
+                              Text: =Text(ThisItem.'Needed by', "d mmm yyyy", "en-GB") & "  ·  " & Text(ThisItem.Site)
+                              Color: =ColorValue("#4B5563")
+                              X: =12
+                              Y: =If(HomeScreen.Size >= ScreenSize.Medium, 34, 40)
+                              Width: =Parent.TemplateWidth - 24
+                              Height: =24

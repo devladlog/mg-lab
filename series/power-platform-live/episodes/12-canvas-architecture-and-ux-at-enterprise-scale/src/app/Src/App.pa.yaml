@@ -1,0 +1,40 @@
+# PPL12 Request Explorer (Power Platform Live episode 12): a responsive canvas app on the build-along's Contoso Procure
+# data, in a solution of your development environment. Built live by pasting these controls into Power Apps Studio (the
+# version suffixes are removed for paste: python3 src/tools/layoutcheck.py paste <file> <control>).
+#   Settings    Display: Scale to fit off (the app fills the window), Lock aspect ratio and Lock orientation off
+#   Breakpoints SizeBreakpoints [600, 900, 1200], the tablet/web default (Learn: Create responsive layouts)
+#   Layout      auto-layout containers everywhere; no X or Y inside a container; galleries size from their template
+#   Screens     HomeScreen  responsive shell: header, a side navigation from ScreenSize.Medium, open requests per status
+#               SitesScreen nested gallery done right: three sites, each with its open requests (one delegable Filter)
+#               DetailScreen one request: two columns from ScreenSize.Large, one column below
+# Data: Purchase requests (cpr_purchaserequest) of the shared ContosoProcure schema. The status column is addressed by its
+# logical name, cpr_status, as in the build-along (its display name collides with the system Status column).
+App:
+  Properties:
+    StartScreen: =HomeScreen
+    SizeBreakpoints: =[600, 900, 1200]
+    MinScreenWidth: =320
+    MinScreenHeight: =560
+    Formulas: |-
+      =Brand = {
+          Navy: ColorValue("#080814"),
+          Yellow: ColorValue("#FFD600"),
+          Blue: ColorValue("#3B82F6"),
+          Muted: ColorValue("#BAC0D4"),
+          White: ColorValue("#FFFFFF"),
+          Surface: ColorValue("#F5F6FA")
+      };
+      HeaderHeight = 64;
+      NavWidth = 220;
+      OpenStatuses = [
+          'Status (Purchase requests)'.Submitted,
+          'Status (Purchase requests)'.'Manager approval',
+          'Status (Purchase requests)'.'Finance approval',
+          'Status (Purchase requests)'.Approved,
+          'Status (Purchase requests)'.Sourcing,
+          'Status (Purchase requests)'.Ordered
+      ];
+      NavItems = Table(
+          { Label: "Open requests", Icon: "List", Target: HomeScreen },
+          { Label: "By site", Icon: "Building", Target: SitesScreen }
+      );

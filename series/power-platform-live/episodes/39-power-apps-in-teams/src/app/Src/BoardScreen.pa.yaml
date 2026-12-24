@@ -1,0 +1,69 @@
+# Board: one vertical container. Header with the host line, a site picker, the open requests of that site.
+Screens:
+  BoardScreen:
+    Properties:
+      Fill: =Palette.Bg
+    Children:
+      - conBoard:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutGap: =8
+            PaddingTop: =16
+            PaddingLeft: =16
+            PaddingRight: =16
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+          Children:
+            - lblTitle:
+                Control: Label
+                Properties:
+                  Text: ="Open requests by site"
+                  Size: =20
+                  FontWeight: =FontWeight.Semibold
+                  Color: =Palette.Text
+                  Height: =40
+            - lblHost:
+                Control: Label
+                Properties:
+                  Text: =HostLine
+                  Color: =Palette.Text
+                  Height: =28
+            - drpSite:
+                Control: Dropdown
+                Properties:
+                  Items: =Choices('Purchase requests'.Site)
+                  AccessibleLabel: ="Site"
+                  Height: =40
+            - galRequests:
+                Control: Gallery
+                Variant: Vertical
+                Properties:
+                  Items: =SortByColumns(Filter('Purchase requests', Site = drpSite.Selected.Value, cpr_status in OpenStatuses), "cpr_neededby", SortOrder.Ascending)
+                  TemplateSize: =72
+                  TemplateFill: =Palette.Card
+                  FillPortions: =1
+                Children:
+                  - lblReqTitle:
+                      Control: Label
+                      Properties:
+                        Text: =ThisItem.'Request number' & "  " & ThisItem.Title
+                        Color: =Palette.Text
+                        FontWeight: =FontWeight.Semibold
+                        X: =12
+                        Y: =8
+                        Width: =Parent.TemplateWidth - 24
+                        Height: =28
+                  - lblReqNeeded:
+                      Control: Label
+                      Properties:
+                        Text: ="Needed by " & Text(ThisItem.'Needed by', "d mmm yyyy", "en-GB")
+                        Color: =Palette.Text
+                        X: =12
+                        Y: =36
+                        Width: =Parent.TemplateWidth - 24
+                        Height: =28

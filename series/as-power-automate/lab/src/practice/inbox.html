@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ASPA practice run: maintenance desk inbox</title>
+<!-- AS-PA #6 practice run. An ORIGINAL scenario written for the DEVLADLOG channel: it is not, and does not imitate,
+     the real Applied Skills assessment. Open it from your computer (file://) in any browser. The timer keeps the true
+     elapsed time across reloads (localStorage); Reset clears it. Fictional Contoso data only. -->
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background: #f3f4f6; color: #111827; }
+  header { background: #080814; color: #fff; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
+  header h1 { font-size: 18px; margin: 0; }
+  #timer { font: 600 28px Consolas, monospace; color: #FFD600; }
+  button { font: inherit; padding: 6px 12px; margin-left: 8px; }
+  main { display: grid; grid-template-columns: 330px 1fr 300px; gap: 12px; padding: 12px; }
+  .pane { background: #fff; border-radius: 6px; padding: 10px; overflow: auto; height: calc(100vh - 100px); }
+  .mail { border-bottom: 1px solid #e5e7eb; padding: 8px; cursor: pointer; }
+  .mail.read { color: #6b7280; }
+  .mail.done { text-decoration: line-through; }
+  .mail b { display: block; }
+  #reader h2 { margin-top: 0; font-size: 20px; }
+  #reader p { font-size: 16px; line-height: 1.5; }
+  textarea { width: 100%; height: 85%; font: 15px Consolas, monospace; }
+  .brief { background: #eef2ff; padding: 10px; border-radius: 6px; font-size: 15px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Contoso Facilities Group: maintenance desk (practice inbox, original scenario)</h1>
+  <div><span id="timer">45:00</span><button id="start">Start</button><button id="reset">Reset</button></div>
+</header>
+<main>
+  <div class="pane" id="list"></div>
+  <div class="pane" id="reader">
+    <div class="brief"><b>The brief.</b> You build the automations for the Contoso Facilities Group maintenance desk
+      (Porto and Lisbon). The facilities lead sent you twelve emails. Work in <b>your development environment</b>, in a
+      <b>solution of your own</b>. Use the names exactly as given. The facilities lead is played by your own account.
+      Written for this channel; it is not the real assessment.</div>
+    <p>Select an email on the left.</p>
+  </div>
+  <div class="pane"><b>My task list</b><textarea id="notes" spellcheck="false"></textarea></div>
+</main>
+<script>
+const MAILS = [
+  ["Asset register", "Upload ASPA-Assets.xlsx from your Downloads folder to your OneDrive for work or school, in a folder named ASPA. The flows read its table tblAssets."],
+  ["Ticket receipts", "From the Power Automate templates, create a flow that sends an email when an item is created in the list ASPA Maintenance tickets. Name it ASPA Ticket receipt."],
+  ["High-priority alert", "Create an automated cloud flow named ASPA High priority ticket that starts when an item is created in ASPA Maintenance tickets."],
+  ["Only what matters", "ASPA High priority ticket must not run at all for Low or Normal tickets. Configure this on the trigger, not with a Condition action."],
+  ["Tell the lead", "When ASPA High priority ticket runs, post a Teams message as the Flow bot in a chat to the facilities lead with the ticket title, site and category."],
+  ["Site routing", "After the Teams message, email the facilities lead. For Porto tickets the subject starts with [Porto]; for any other site it starts with [Lisbon]."],
+  ["When Teams fails", "If the Teams message fails or times out, email the flow owner the subject Teams alert failed with the ticket title. Never send it when the post succeeds."],
+  ["Weekly service list", "Create a scheduled cloud flow named ASPA Weekly service list that runs every Monday at 07:00 Lisbon time, starting next Monday."],
+  ["What's due", "In ASPA Weekly service list, read tblAssets and email the facilities lead one HTML table of the assets whose NextService date falls in the next 7 days."],
+  ["Urgent purchase requests", "Create a cloud flow named ASPA Urgent request. It starts when a purchase request in Dataverse is changed, only when its status is Submitted and its priority is Urgent, and it emails the facilities lead the request number."],
+  ["Prove it: tickets", "Test ASPA High priority ticket with one High ticket and one Normal ticket. The run history must show exactly one successful run for them."],
+  ["Prove it: schedule", "Run a test of ASPA Weekly service list now. Don't wait for Monday."]
+];
+const KEY = "aspa-practice-start", LIMIT = 45 * 60;
+const state = JSON.parse(localStorage.getItem("aspa-practice-state") || "{}");
+function save() { localStorage.setItem("aspa-practice-state", JSON.stringify(state)); }
+function render() {
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+  MAILS.forEach(([subject, body], i) => {
+    const d = document.createElement("div");
+    d.className = "mail" + (state["r" + i] ? " read" : "") + (state["d" + i] ? " done" : "");
+    d.innerHTML = `<b>${i + 1}. ${subject}</b>From: Facilities lead`;
+    d.onclick = () => { state["r" + i] = true; save(); show(i); render(); };
+    d.ondblclick = () => { state["d" + i] = !state["d" + i]; save(); render(); };
+    list.appendChild(d);
+  });
+}
+function show(i) {
+  document.getElementById("reader").innerHTML =
+    `<h2>${i + 1}. ${MAILS[i][0]}</h2><p><i>From: Facilities lead</i></p><p>${MAILS[i][1]}</p>` +
+    `<p style="color:#6b7280">Double-click an email in the list to mark it done.</p>`;
+}
+function tick() {
+  const start = Number(localStorage.getItem(KEY) || 0);
+  const used = start ? Math.floor((Date.now() - start) / 1000) : 0;
+  const left = Math.max(0, LIMIT - used);
+  document.getElementById("timer").textContent =
+    `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
+}
+document.getElementById("start").onclick = () => { if (!localStorage.getItem(KEY)) localStorage.setItem(KEY, Date.now()); };
+document.getElementById("reset").onclick = () => { localStorage.removeItem(KEY); localStorage.removeItem("aspa-practice-state");
+  for (const k of Object.keys(state)) delete state[k]; document.getElementById("notes").value = ""; render(); tick(); };
+const notes = document.getElementById("notes");
+notes.value = localStorage.getItem("aspa-practice-notes") || "";
+notes.oninput = () => localStorage.setItem("aspa-practice-notes", notes.value);
+render(); tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>

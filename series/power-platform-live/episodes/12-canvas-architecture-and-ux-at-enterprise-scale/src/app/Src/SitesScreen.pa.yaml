@@ -1,0 +1,104 @@
+# By site: the nested gallery done right (Learn's gallery guidance: avoid nesting where you can; at most two levels).
+#   galSites      outer gallery: the three values of the Site choice, so only three inner queries run
+#   galSiteReqs   inner horizontal gallery per site: ONE delegable Filter (= on a choice, `in` on the status), sorted on
+#                 the server; no FirstN (not delegable to Dataverse), no CountIf over Dataverse inside the template
+#   Sizes         every control in a template sizes from Parent.TemplateWidth / TemplateHeight, never Parent.Width
+Screens:
+  SitesScreen:
+    Properties:
+      Fill: =Brand.Surface
+    Children:
+      - conSites:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+          Children:
+            - conSitesHeader:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutGap: =12
+                  PaddingLeft: =16
+                  Fill: =Brand.Navy
+                  FillPortions: =0
+                  Height: =HeaderHeight
+                Children:
+                  - btnBack:
+                      Control: ModernButton@1.0.0
+                      Properties:
+                        Text: ="Back"
+                        Icon: ="ArrowLeft"
+                        Layout: =ButtonLayout.IconOnly
+                        Appearance: =ButtonAppearance.Subtle
+                        Color: =Brand.White
+                        AccessibleLabel: ="Back to open requests"
+                        OnSelect: =Back()
+                        Width: =44
+                        Height: =44
+                  - lblSitesTitle:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Text: ="Open requests by site"
+                        FontWeight: =FontWeight.Semibold
+                        Size: =18
+                        Color: =Brand.White
+                        FillPortions: =1
+                        Height: =40
+            - galSites:
+                Control: Gallery
+                Variant: Vertical
+                Properties:
+                  Items: =Choices('Purchase requests'.Site)
+                  TemplateSize: =If(SitesScreen.Size >= ScreenSize.Medium, 200, 240)
+                  FillPortions: =1
+                Children:
+                  - lblSite:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Text: =ThisItem.Value
+                        FontWeight: =FontWeight.Bold
+                        Size: =16
+                        X: =16
+                        Y: =8
+                        Width: =Parent.TemplateWidth - 32
+                        Height: =32
+                  - galSiteReqs:
+                      Control: Gallery
+                      Variant: Horizontal
+                      Properties:
+                        Items: |-
+                          =SortByColumns(
+                              Filter('Purchase requests', Site = ThisItem.Value, cpr_status in OpenStatuses),
+                              "cpr_neededby", SortOrder.Ascending)
+                        TemplateSize: =If(SitesScreen.Size >= ScreenSize.Medium, 260, 220)
+                        X: =16
+                        Y: =44
+                        Width: =Parent.TemplateWidth - 32
+                        Height: =Parent.TemplateHeight - 56
+                      Children:
+                        - lblCardTitle:
+                            Control: ModernText@1.0.0
+                            Properties:
+                              Text: =ThisItem.Title
+                              FontWeight: =FontWeight.Semibold
+                              X: =8
+                              Y: =8
+                              Width: =Parent.TemplateWidth - 16
+                              Height: =48
+                        - lblCardNeeded:
+                            Control: ModernText@1.0.0
+                            Properties:
+                              Text: ="Needed by " & Text(ThisItem.'Needed by', "d mmm yyyy", "en-GB")
+                              Color: =ColorValue("#4B5563")
+                              X: =8
+                              Y: =60
+                              Width: =Parent.TemplateWidth - 16
+                              Height: =24

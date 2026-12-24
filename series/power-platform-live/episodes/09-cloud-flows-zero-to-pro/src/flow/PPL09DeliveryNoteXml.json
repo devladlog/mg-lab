@@ -1,0 +1,90 @@
+{
+  "properties": {
+    "connectionReferences": {},
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "Delivery note XML",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Delivery_note": {
+          "type": "Compose",
+          "inputs": "@xml(triggerBody()?['text'])",
+          "runAfter": {}
+        },
+        "Skus": {
+          "type": "Compose",
+          "inputs": "@xpath(outputs('Delivery_note'), '/delivery/line/sku/text()')",
+          "runAfter": {
+            "Delivery_note": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Units": {
+          "type": "Compose",
+          "inputs": "@xpath(outputs('Delivery_note'), 'sum(/delivery/line/qty)')",
+          "runAfter": {
+            "Delivery_note": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Supplier": {
+          "type": "Compose",
+          "inputs": "@xpath(outputs('Delivery_note'), 'string(/delivery/@supplier)')",
+          "runAfter": {
+            "Delivery_note": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Summary": {
+          "type": "Compose",
+          "inputs": "@{outputs('Supplier')}: @{outputs('Units')} units, SKUs @{join(outputs('Skus'), ', ')}",
+          "runAfter": {
+            "Skus": [
+              "Succeeded"
+            ],
+            "Units": [
+              "Succeeded"
+            ],
+            "Supplier": [
+              "Succeeded"
+            ]
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

@@ -1,0 +1,109 @@
+# One request: two columns from ScreenSize.Large (summary | justification), one column below. The layout direction is the
+# only formula that changes; both columns are auto-layout containers with FillPortions 1.
+Screens:
+  DetailScreen:
+    Properties:
+      Fill: =Brand.Surface
+    Children:
+      - conDetail:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+          Children:
+            - conDetailHeader:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutGap: =12
+                  PaddingLeft: =16
+                  Fill: =Brand.Navy
+                  FillPortions: =0
+                  Height: =HeaderHeight
+                Children:
+                  - btnDetailBack:
+                      Control: ModernButton@1.0.0
+                      Properties:
+                        Text: ="Back"
+                        Icon: ="ArrowLeft"
+                        Layout: =ButtonLayout.IconOnly
+                        Appearance: =ButtonAppearance.Subtle
+                        Color: =Brand.White
+                        AccessibleLabel: ="Back"
+                        OnSelect: =Back()
+                        Width: =44
+                        Height: =44
+                  - lblDetailTitle:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Text: =request.'Request number' & "  " & request.Title
+                        FontWeight: =FontWeight.Semibold
+                        Size: =18
+                        Color: =Brand.White
+                        FillPortions: =1
+                        Height: =40
+            - conColumns:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =If(DetailScreen.Size >= ScreenSize.Large, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutGap: =16
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  PaddingTop: =16
+                  FillPortions: =1
+                Children:
+                  - conSummary:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutGap: =8
+                        Fill: =Brand.White
+                        PaddingLeft: =16
+                        PaddingTop: =16
+                        FillPortions: =1
+                      Children:
+                        - lblStatus:
+                            Control: ModernText@1.0.0
+                            Properties:
+                              Text: |-
+                                ="Status: " & Text(request.cpr_status)
+                              Height: =28
+                        - lblSiteDetail:
+                            Control: ModernText@1.0.0
+                            Properties:
+                              Text: |-
+                                ="Site: " & Text(request.Site)
+                              Height: =28
+                        - lblNeededDetail:
+                            Control: ModernText@1.0.0
+                            Properties:
+                              Text: |-
+                                ="Needed by: " & Text(request.'Needed by', "d mmm yyyy", "en-GB")
+                              Height: =28
+                  - conJustification:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        Fill: =Brand.White
+                        PaddingLeft: =16
+                        PaddingTop: =16
+                        FillPortions: =1
+                      Children:
+                        - lblJustification:
+                            Control: ModernText@1.0.0
+                            Properties:
+                              Text: =request.Justification
+                              FillPortions: =1

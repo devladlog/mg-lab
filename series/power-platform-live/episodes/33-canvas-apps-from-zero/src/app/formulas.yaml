@@ -1,0 +1,89 @@
+# PPL-33 "PPL33 Catalog Desk": every control and formula of the episode, in the order they're built.
+# App: canvas, Tablet format, created in your lab solution; data source: Dataverse table Catalog items
+# (cpr_catalogitem: Name, SKU [alternate key cpr_catalogitem_sku], Category [global choice 'Purchase category'],
+# Unit price, Unit, Active). Rows written by the episode always have a SKU starting "PPL33-".
+# Control names are typed in the tree view. "modern" = the modern control of that name in Studio's Insert pane;
+# "classic" = the classic control (Vertical gallery, Display form, Edit form). Formulas are Power Fx, typed in the
+# formula bar exactly as below (leading "=" omitted). Checked against Learn on 23 Dec 2026.
+app:
+  name: PPL33 Catalog Desk
+  format: Tablet
+  variables:
+    selItem: "global, set by galItems.OnSelect, frmEdit.OnSuccess and the two Patch buttons; read by both forms"
+
+screens:
+  BrowseScreen:                                   # Screen1 renamed
+    lblBrowseTitle:   { control: Text (modern), Text: '"Catalog desk"' }
+    txtSearch:        { control: Text input (modern), Placeholder: '"Search by name or SKU"' }
+    btnNew:
+      control: Button (modern)
+      Text: '"New item"'
+      OnSelect: 'NewForm(frmEdit); Navigate(EditScreen)'
+    galItems:
+      control: Vertical gallery (classic), layout Title and subtitle
+      Items: |
+        Sort(
+            Search(Filter('Catalog items', Active = true), txtSearch.Text, Name, SKU),
+            Name
+        )
+      OnSelect: 'Set(selItem, ThisItem); Navigate(DetailScreen)'
+      Title1.Text: 'ThisItem.Name'
+      Subtitle1.Text: 'ThisItem.SKU & " · " & Text(ThisItem.Category) & " · " & Text(ThisItem.''Unit price'', "#,##0.00")'
+
+  DetailScreen:
+    icoDetailBack:    { control: Icon Back, OnSelect: 'Back()' }
+    lblDetailTitle:   { control: Text (modern), Text: 'selItem.Name' }
+    frmView:
+      control: Display form (classic)
+      DataSource: "'Catalog items'"
+      Item: 'selItem'
+      fields: [Name, SKU, Category, Unit price, Unit, Active]
+    btnEdit:
+      control: Button (modern)
+      Text: '"Edit"'
+      OnSelect_first: 'Navigate(EditScreen)'                       # first version: deliberately incomplete (the gotcha)
+      OnSelect: 'EditForm(frmEdit); Navigate(EditScreen)'          # the fix
+    btnDuplicate:
+      control: Button (modern)
+      Text: '"Duplicate"'
+      OnSelect: |
+        With(
+            { copy: IfError(
+                Patch('Catalog items', Defaults('Catalog items'),
+                    { Name: "Copy of " & selItem.Name, SKU: selItem.SKU & "-C", Category: selItem.Category,
+                      'Unit price': selItem.'Unit price', Unit: selItem.Unit, Active: false }),
+                Notify("Not saved: " & FirstError.Message, NotificationType.Error); Blank()) },
+            If(!IsBlank(copy), Set(selItem, copy); Notify("Created " & copy.SKU, NotificationType.Success))
+        )
+    btnActive:
+      control: Button (modern)
+      Text: 'If(selItem.Active, "Deactivate", "Activate")'
+      OnSelect: |
+        With(
+            { saved: IfError(
+                Patch('Catalog items', selItem, { Active: !selItem.Active }),
+                Notify("Not saved: " & FirstError.Message, NotificationType.Error); Blank()) },
+            If(!IsBlank(saved), Set(selItem, saved); Notify(selItem.Name & " saved", NotificationType.Success))
+        )
+
+  EditScreen:
+    icoEditBack:
+      control: Icon Back
+      OnSelect_first: 'Back()'                                    # first version: deliberately incomplete (the gotcha)
+      OnSelect: 'ResetForm(frmEdit); Back()'                      # the fix
+    lblEditTitle:     { control: Text (modern), Text: 'If(frmEdit.Mode = FormMode.New, "New item", "Edit item")' }
+    frmEdit:
+      control: Edit form (classic)
+      DataSource: "'Catalog items'"
+      Item: 'selItem'
+      fields: [Name, SKU, Category, Unit price, Unit, Active]
+      OnSuccess: 'Set(selItem, Self.LastSubmit); Navigate(DetailScreen)'
+    btnSave:          { control: Button (modern), Text: '"Save"', OnSelect: 'SubmitForm(frmEdit)' }
+    btnCancel:        { control: Button (modern), Text: '"Cancel"', OnSelect: 'ResetForm(frmEdit); Back()' }
+    lblError:         { control: Text (modern), Text: 'frmEdit.Error', FontColor: 'Color.Red' }
+
+test_data:                                        # typed in preview 
+  - { Name: "PPL33 Nitrile gloves, box of 100", SKU: PPL33-0001, Category: Safety and PPE, Unit price: 7.90, Unit: box,
+      Active: true, then_edit: { Unit price: 8.40 } }
+  - { created_by: btnDuplicate, Name: "Copy of PPL33 Nitrile gloves, box of 100", SKU: PPL33-0001-C, Active: "false, then true (btnActive)" }
+  - { rejected: "second Duplicate of PPL33-0001: alternate key cpr_catalogitem_sku (DuplicateRecordEntityKey)" }

@@ -1,0 +1,260 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "cpr_sharepoint_aspa"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      },
+      "shared_teams": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "cpr_teams_aspa"
+        },
+        "api": {
+          "name": "shared_teams"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "cpr_outlook_aspa"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "When_an_item_is_created": {
+          "type": "OpenApiConnection",
+          "recurrence": {
+            "interval": 1,
+            "frequency": "Minute"
+          },
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "operationId": "GetOnNewItems"
+            },
+            "parameters": {
+              "dataset": "https://<your-tenant>.sharepoint.com/sites/FacilitiesLab",
+              "table": "ASPA Equipment requests"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "conditions": [
+            {
+              "expression": "@equals(triggerOutputs()?['body/Status/Value'], 'New')"
+            },
+            {
+              "expression": "@greaterOrEquals(triggerOutputs()?['body/Quantity'], 10)"
+            }
+          ]
+        }
+      },
+      "actions": {
+        "Request_summary": {
+          "type": "Compose",
+          "runAfter": {},
+          "inputs": "@{triggerOutputs()?['body/Title']}: @{triggerOutputs()?['body/Quantity']} for @{triggerOutputs()?['body/Site/Value']}"
+        },
+        "Safety_check": {
+          "type": "If",
+          "runAfter": {
+            "Request_summary": [
+              "Succeeded"
+            ]
+          },
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@triggerOutputs()?['body/Category/Value']",
+                  "Safety and PPE"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "Email_safety_review": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                },
+                "parameters": {
+                  "emailMessage/To": "facilities.lead@contoso.com",
+                  "emailMessage/Subject": "Safety review: @{triggerOutputs()?['body/Title']}",
+                  "emailMessage/Body": "<p>@{outputs('Request_summary')}</p>"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {}
+            }
+          },
+          "else": {
+            "actions": {}
+          }
+        },
+        "Tell_Lab_Admin_in_Teams": {
+          "type": "OpenApiConnection",
+          "runAfter": {
+            "Safety_check": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "host": {
+              "connectionName": "shared_teams",
+              "operationId": "PostMessageToConversation",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+            },
+            "parameters": {
+              "poster": "Flow bot",
+              "location": "Chat with Flow bot",
+              "body/recipient": "facilities.lead@contoso.com",
+              "body/messageBody": "<p>New request: @{outputs('Request_summary')}</p>"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Email_by_site": {
+          "type": "Switch",
+          "runAfter": {
+            "Tell_Lab_Admin_in_Teams": [
+              "Succeeded"
+            ]
+          },
+          "expression": "@triggerOutputs()?['body/Site/Value']",
+          "cases": {
+            "Porto": {
+              "case": "Porto",
+              "actions": {
+                "Send_Porto": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "facilities.lead@contoso.com",
+                      "emailMessage/Subject": "[Porto] New request: @{triggerOutputs()?['body/Title']}",
+                      "emailMessage/Body": "<p>@{outputs('Request_summary')}</p>"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {}
+                }
+              }
+            },
+            "Lisbon": {
+              "case": "Lisbon",
+              "actions": {
+                "Send_Lisbon": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "facilities.lead@contoso.com",
+                      "emailMessage/Subject": "[Lisbon] New request: @{triggerOutputs()?['body/Title']}",
+                      "emailMessage/Body": "<p>@{outputs('Request_summary')}</p>"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {}
+                }
+              }
+            }
+          },
+          "default": {
+            "actions": {
+              "Send_other": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "host": {
+                    "connectionName": "shared_office365",
+                    "operationId": "SendEmailV2",
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                  },
+                  "parameters": {
+                    "emailMessage/To": "facilities.lead@contoso.com",
+                    "emailMessage/Subject": "[Other site] New request: @{triggerOutputs()?['body/Title']}",
+                    "emailMessage/Body": "<p>@{outputs('Request_summary')}</p>"
+                  },
+                  "authentication": "@parameters('$authentication')"
+                },
+                "runAfter": {}
+              }
+            }
+          }
+        },
+        "Alert_Teams_failed": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_office365",
+              "operationId": "SendEmailV2",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+            },
+            "parameters": {
+              "emailMessage/To": "facilities.lead@contoso.com",
+              "emailMessage/Subject": "Teams post failed: @{triggerOutputs()?['body/Title']}",
+              "emailMessage/Body": "<p>@{outputs('Request_summary')}</p>"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "Tell_Lab_Admin_in_Teams": [
+              "Failed",
+              "TimedOut"
+            ]
+          }
+        },
+        "Stop_as_failed": {
+          "type": "Terminate",
+          "runAfter": {
+            "Alert_Teams_failed": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "runStatus": "Failed",
+            "runError": {
+              "code": "TeamsPostFailed",
+              "message": "The Teams post failed; the alert e-mail was sent."
+            }
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}
