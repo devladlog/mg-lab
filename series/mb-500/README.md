@@ -45,7 +45,7 @@ What the 18 December 2026 changes mean for study: architecture and developer too
 |---|---|---|---|---|
 | 1 | MB-500 explained: skills, format and the lab we build | All | | [task card](episodes/01-mb-500-explained/) |
 | 2 | Cloud vs on-prem, AI tools, LCS, UDE and ALM | 1 | | [task card and decision tables](episodes/02-architecture-ai-tools-alm/) |
-| 3 | Visual Studio for X++: models, DB sync, debugging | 2 | Model ContosoFacilities, prefix Cpr, EDTs, an enum | coming |
+| 3 | Visual Studio for X++: models, DB sync, debugging | 2 | Model ContosoFacilities, prefix Cpr, EDTs, an enum | [task card and decision table](episodes/03-visual-studio-models-db-sync-debugging/) |
 | 4 | X++ source control: Azure DevOps, Git, TFVC, GitHub | 2 | | coming |
 | 5 | Tables, views, queries, maps and data entities | 3 | Tables, a view, a query, a map, data entities | coming |
 | 6 | Forms, menus, labels, custom controls, workspaces | 3 | Labels, forms, a workspace, a custom control | coming |

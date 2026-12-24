@@ -38,7 +38,7 @@ Functional consultants, Dynamics 365 and Power Platform makers and service-desk 
 | # | Episode | Skills | Materials |
 |---|---|---|---|
 | 1 | MB-230 explained: skills, weights, study plan, lab | Overview of all 50 sub-skills | [task card](episodes/01-mb-230-explained/) |
-| 2 | Email to case: record rules, resolution, roles, timeline | 1.1.1–1.1.4 | coming |
+| 2 | Email to case: record rules, resolution, roles, timeline | 1.1.1–1.1.4 | [task card](episodes/02-email-to-case-rules-resolution-roles-timeline/) |
 | 3 | Knowledge management: search, translations, sources | 1.2.1–1.2.5 | coming |
 | 4 | Teams collaboration: chats, calls, suggested contacts | 1.3.1–1.3.4 | coming |
 | 5 | Copilot in service: Ask, summaries, drafts, agents | 1.4.1–1.4.5 | coming |

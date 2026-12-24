@@ -52,7 +52,7 @@ The learning path also covers approvals (episodes 3 and 4), sharing (5), trouble
 | # | Episode | Materials |
 |---|---|---|
 | 1 | The assessment explained: format, tasks and the lab | [task card](episodes/01-the-assessment-explained/) · [lab script](lab/) |
-| 2 | Create triggers: templates, data sources, recurrence, automated | coming |
+| 2 | Create triggers: templates, data sources, recurrence, automated | [task card](episodes/02-create-triggers/) |
 | 3 | Actions for notifications: email, Teams and approvals | coming |
 | 4 | Conditional logic: trigger conditions, conditions and run after | coming |
 | 5 | Test, troubleshoot and share cloud flows | coming |

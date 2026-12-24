@@ -40,7 +40,7 @@ What changed on 18 December 2026: the Sales Close Agent objective was removed; *
 | # | Episode | Skills | Materials |
 |---|---|---|---|
 | 1 | AB-210 explained: skills, weights and the lab | Overview | [task card](episodes/01-ab-210-explained/) |
-| 2 | Sales setup: prerequisites, security, data, BPFs | 1.1.1, 1.1.3–1.1.6 | coming |
+| 2 | Sales setup: prerequisites, security, data, BPFs | 1.1.1, 1.1.3–1.1.6 | [task card](episodes/02-sales-setup-security-data-bpfs/) · [lab script](lab/) |
 | 3 | Mailboxes, Microsoft 365 and the product catalog | 1.1.2, 1.1.7, 1.2.1, 1.2.2 | coming |
 | 4 | AI-first sales strategy: Copilot, agents, plans | 2.1.1–2.1.4 | coming |
 | 5 | Prepare to deploy Sales agents: credits and Copilot | 2.2.1, 2.2.2, 2.3.6 | coming |

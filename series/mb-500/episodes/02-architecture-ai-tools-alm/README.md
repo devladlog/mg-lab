@@ -64,7 +64,7 @@ Lifecycle Services doesn't accept the unified format.
 |---|---|
 | Deploy models | Optional |
 | Build models with deploy to the connected environment | Optional |
-| Incremental build from Solution Explorer (deploys only the changes) | No |
+| Incremental build from Solution Explorer (deploys only the changes) | Optional |
 | Deploy model for project | **No**: the classic reason a new field compiles, deploys, and then fails at run time |
 | Synchronize database | Yes, on its own (slow: runs for every module) |
 

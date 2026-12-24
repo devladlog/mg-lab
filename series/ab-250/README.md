@@ -42,7 +42,7 @@ Channels alone are about a third of the exam: 46 of the 120 skill bullets (chat 
 | # | Episode | Materials |
 |---|---|---|
 | 1 | AB-250 explained: skills, weights, lab and study plan | [task card](episodes/01-ab-250-explained/) |
-| 2 | Contact center setup: workspace, users, roles, capacity | coming |
+| 2 | Contact center setup: workspace, users, roles, capacity | [task card](episodes/02-contact-center-setup-users-roles-capacity/) · [seed script](lab/) |
 | 3 | Queues: priority, overflow, assignment, operating hours | coming |
 | 4 | Unified routing: rules, skills, intent, diagnostics | coming |
 | 5 | Live chat and digital channels: widget, SDKs, APIs | coming |

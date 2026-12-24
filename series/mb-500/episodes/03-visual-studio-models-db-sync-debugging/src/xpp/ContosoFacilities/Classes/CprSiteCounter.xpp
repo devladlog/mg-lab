@@ -1,0 +1,33 @@
+// MB-500 Exam Prep #3 teaching file (a local file; the episode reads it, it doesn't compile it).
+// Element: class CprSiteCounter in the model ContosoFacilities.
+// Explains breakpoints, conditions, hit counts, Autos and Infolog
+// (Learn: "Debug X++ code by using the debugger in Visual Studio").
+// CprFacilitySite is the first table of the model, designed in this episode.
+
+/// <summary>
+/// Counts the facility sites and writes one Infolog line per site.
+/// </summary>
+internal final class CprSiteCounter
+{
+    /// <summary>
+    /// Entry point for the debugging walk-through.
+    /// </summary>
+    /// <param name = "_args">The arguments that the caller passes.</param>
+    public static void main(Args _args)
+    {
+        CprFacilitySite site;
+        int             siteCount;
+
+        // Field list: only SiteId and Name are fetched. In the Locals window the other fields show as null,
+        // a debugging artifact that Learn describes ("Identify unselected fields").
+        while select SiteId, Name from site
+        {
+            siteCount++;
+
+            // Breakpoint on the next line (F9). Condition: siteCount > 5. Hit count: is a multiple of 2.
+            info(strFmt("%1 %2", site.SiteId, site.Name));
+        }
+
+        info(strFmt("Sites counted: %1", siteCount));
+    }
+}
