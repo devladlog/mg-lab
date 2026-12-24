@@ -1,7 +1,7 @@
 """Load the seed CSV files into Dataverse with upserts by alternate key, in $batch requests of up to 500 changes.
 
   python cpr_import.py --env-url https://contoso-dev.crm4.dynamics.com                      (plan: counts and one sample)
-  python cpr_import.py --env-url ... --apply --owner alex=$env:MG_ALEX_UPN --owner lab-owner=$env:LAB_OWNER_UPN
+  python cpr_import.py --env-url ... --apply --owner alex=$env:ALEX_UPN --owner lab-owner=$env:LAB_OWNER_UPN
   python cpr_import.py --env-url ... --apply --tables departments,cost_centres,vendors,contacts
 
 Every row is a PATCH to /<entity set>(<key column>='<value>'), so running the import twice updates instead of
@@ -10,7 +10,7 @@ duplicating, and a row typed by hand with the same code is updated, not copied. 
 is a lab user given with --owner alias=UPN (resolved to a systemuserid at run time); without it, the caller owns the row.
 With --impersonate alex, Alex's requests and their lines are sent one by one with the CallerObjectId header (Learn:
 impersonate another user with the Web API; the value is the user's Microsoft Entra object ID), so Created By is Alex and "my requests" lists in the apps find them. The
-caller (Lab Admin, System Administrator) needs the Act on Behalf of Another User privilege; the persona needs a role
+caller (the lab owner, System Administrator) needs the Act on Behalf of Another User privilege; the persona needs a role
 that may create requests (Contoso Procure Requester (lab), cpr_lab_roles.py).
 """
 import argparse

@@ -69,7 +69,7 @@ public class HomeScreenTests
     {
         var h = new Harness(Source);
         // Default is a record ({ Value: ... }): the Tab list 1.0.2 rejects a plain text (live Studio, part 3B), and with the
-        // record Reset(tabStatus) really lands on All (filmed in part 3B).
+        // record Reset(tabStatus) really lands on All (shown in part 3B).
         Assert.Equal("Open", h.Text(Source.Formula("tabStatus", "Default") + ".Value"));
         h.Run("btnClearFilters", "OnSelect");
         Assert.Equal(new[] { "Reset()", "Reset()" }, h.Calls);

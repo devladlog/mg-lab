@@ -230,4 +230,4 @@ A **Dynamics 365 Contact Center trial** ([trial FAQ](https://learn.microsoft.com
 ## Rules of this series
 
 - Independent: not affiliated with or endorsed by Microsoft. No real exam questions and no pass guarantee; use the series with the official study guide, Microsoft Learn training and your own hands-on practice.
-- Every fact is checked on Microsoft Learn before recording. All names and data are fictional.
+- Every fact is checked on Microsoft Learn. All names and data are fictional.

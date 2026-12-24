@@ -1,17 +1,17 @@
 <#
 .SYNOPSIS
-    Puts MG Lab DEV in the known state that part 3B's takes start from. Off camera, idempotent, run as Lab Admin.
+    Puts MG Lab DEV in the known state that the part 3B demo starts from. Before the demo, idempotent, run as the lab owner.
 
 .DESCRIPTION
-    1. Deletes the requester's own requests that a previous take created: rows without a legacy reference whose title is not
+    1. Deletes the requester's own requests that a previous run created: rows without a legacy reference whose title is not
        one of part 3A's demo requests (-KeepTitlesFile, 3A's src/data/alex-demo-requests.json). Their lines go with them:
        Purchase request line has a parental relationship to Purchase request.
     2. Makes sure the requester has exactly one "history" request about 10 days old with one line of the first active
-       Safety and PPE catalog item, so the duplicate check has something to find on camera. The rows are created as the
+       Safety and PPE catalog item, so the duplicate check has something to find during the demo. The rows are created as the
        requester (Web API impersonation header CallerObjectId with the requester's Entra object id, as part 1B's import does;
-       Lab Admin is System Administrator) with overriddencreatedon,
+       the lab owner is System Administrator) with overriddencreatedon,
        so Created By and Created On are what the app's duplicate check reads.
-    3. Prints the state the takes depend on (it lands in the episode transcript).
+    3. Prints the state the demo depends on, so you can check it before you start.
 
     It never signs in: pass a token from your own sign-in in $env:DATAVERSE_ACCESS_TOKEN. With -PlanOnly it only prints
     the requests it would send.
@@ -56,7 +56,7 @@ $userId = if ($PlanOnly) { '00000000-0000-0000-0000-000000000001' } else { @($us
 $objectId = if ($PlanOnly) { '00000000-0000-0000-0000-000000000002' } else { @($user.value)[0].azureactivedirectoryobjectid }
 if (-not $userId) { throw "No Dataverse user for $RequesterUpn in this environment." }
 
-# 1. Requests from earlier takes (part 3A's demo requests stay: the home screen shows them)
+# 1. Requests from earlier runs (part 3A's demo requests stay: the home screen shows them)
 $keepTitles = @(if (Test-Path $KeepTitlesFile) { (Get-Content $KeepTitlesFile -Raw | ConvertFrom-Json).requests.title })
 $old = Invoke-Dv GET "cpr_purchaserequests?`$filter=_ownerid_value eq $userId and cpr_legacyref eq null&`$select=cpr_purchaserequestid,cpr_requestnumber,cpr_title"
 foreach ($r in @(if ($old) { $old.value })) {
@@ -97,7 +97,7 @@ if ($PlanOnly) {
     return
 }
 
-# 3. State for the transcript
+# 3. The state the demo starts from
 $count = Invoke-Dv GET 'cpr_purchaserequests?$count=true&$top=1&$select=cpr_purchaserequestid'
 $h = @((Invoke-Dv GET "cpr_purchaserequests?`$filter=_ownerid_value eq $userId and cpr_legacyref eq '$HistoryTag'&`$select=cpr_requestnumber,createdon").value)
 $it = @($item.value)

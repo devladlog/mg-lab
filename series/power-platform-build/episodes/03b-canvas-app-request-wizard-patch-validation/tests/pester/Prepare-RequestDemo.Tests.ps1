@@ -30,7 +30,7 @@ Describe 'Prepare-RequestDemo' {
         Mock Invoke-RestMethod { Respond $Method $Uri $Headers $Body }
     }
 
-    It 'deletes the requests earlier takes left and creates one history request with one line, as the requester' {
+    It 'deletes the requests earlier runs left and creates one history request with one line, as the requester' {
         NewState -Old @(@{ cpr_purchaserequestid = 'x1'; cpr_requestnumber = 'PR-01501'; cpr_title = 'Take 1' }, @{ cpr_purchaserequestid = 'x2'; cpr_requestnumber = 'PR-01502'; cpr_title = 'Take 2' })
         $out = & $Script -EnvironmentUrl $Url -RequesterUpn 'alex.demo@contoso.com'
         ($global:PrepCalls | Where-Object Method -eq 'DELETE').Uri | Should -Be @("$Url/api/data/v9.2/cpr_purchaserequests(x1)", "$Url/api/data/v9.2/cpr_purchaserequests(x2)")

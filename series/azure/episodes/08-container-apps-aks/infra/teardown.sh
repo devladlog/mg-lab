@@ -5,7 +5,7 @@ set -euo pipefail
 RG=${1:?usage: teardown.sh <resource-group> [--aks-only]}
 STATE="$HOME/.contoso-orders-containers"
 if [ "${2:-}" = "--aks-only" ]; then
-  # stop the hourly node charge as soon as the AKS scenes are recorded; Container Apps stays
+  # stop the hourly node charge as soon as the AKS part of the demo is done; Container Apps stays
   # the kubelet's AcrPull assignment has a fixed name (guid of registry + cluster ids): remove it first, or the next
   # deploy-aks.sh in this group fails with RoleAssignmentUpdateNotPermitted (new cluster, new kubelet identity)
   KUBELET=$(az aks show -g "$RG" -n aks-orders-lab --query identityProfile.kubeletidentity.objectId -o tsv 2>/dev/null | tr -d '\r') || true

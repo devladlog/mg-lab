@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    The screens of episode 7 in one script, for rehearsal. During the demo, type the commands one by one.
+    The screens of episode 7 in one script, for a practice run. During the demo, type the commands one by one.
 .EXAMPLE
     pwsh -NoProfile -File ./demo/run-demo.ps1
 #>

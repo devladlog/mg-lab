@@ -4,7 +4,7 @@
   python build_view.py            # writes views/<fileName>
   python build_view.py --check    # exit 1 if the file differs from what the spec produces (tests run this)
 
-The take builds the same view in the view designer; after recording, the saved query's fetchxml from the Web API is
+The demo builds the same view in the view designer; afterwards, the saved query's fetchxml from the Web API is
 compared with this file (the episode notes).
 """
 from __future__ import annotations

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""PPL-01 prepare and tear-down, off camera, in the Sales Trial environment, as Lab Admin.
+"""PPL-01 prepare and tear-down, run before the demo, in the Sales Trial environment, as the lab owner.
 
-  python ppl01_prepare.py check      # sample data installed? catalog ready? leftovers from an earlier take?
+  python ppl01_prepare.py check      # sample data installed? catalog ready? leftovers from an earlier run?
   python ppl01_prepare.py apply      # unit group, two products, the PPL price list, two background leads
-  python ppl01_prepare.py teardown   # removes every row this episode created (on camera or here), nothing else
+  python ppl01_prepare.py teardown   # removes every row this episode created (during the demo or here), nothing else
   add --dry-run to print the requests without sending them.
 
-Reads MG_SALES_URL and DATAVERSE_ACCESS_TOKEN (never printed). Idempotent: running apply twice creates nothing twice.
-The on-camera lead (Dana Silva) is NOT created here: take lead-create types it. The prepare only makes sure no copy is
-left from an earlier take.
+Reads DATAVERSE_URL and DATAVERSE_ACCESS_TOKEN (never printed). Idempotent: running apply twice creates nothing twice.
+The demo lead (Dana Silva) is NOT created here: it is typed during the demo. The prepare only makes sure no copy is
+left from an earlier run.
 """
 from __future__ import annotations
 
@@ -90,8 +90,8 @@ def ensure_background_leads(dv: Dataverse) -> None:
 
 
 def leftovers(dv: Dataverse) -> list[tuple[str, str, str]]:
-    """Rows from earlier takes: anything named after a seed lead subject (opportunities, quotes, orders and invoices
-    created from a lead take its topic as their name) and the on-camera lead itself."""
+    """Rows from earlier runs: anything named after a seed lead subject (opportunities, quotes, orders and invoices
+    created from a lead take its topic as their name) and the demo lead itself."""
     found = []
     for lead in SEED["leads"]:
         s = quote_odata(lead["subject"])
@@ -113,7 +113,7 @@ def check(dv: Dataverse) -> int:
     print("sample data:", "installed" if accounts or demo else "MISSING (PPAC > environment > Settings > Sample data, owner)")
     print("catalog:", "ready" if dv.first("pricelevels", f"name eq '{quote_odata(SEED['priceList']['name'])}'", "pricelevelid") else "not prepared")
     left = leftovers(dv)
-    print("leftovers from earlier takes:", len(left))
+    print("leftovers from earlier runs:", len(left))
     return 0
 
 
@@ -124,7 +124,7 @@ def apply(dv: Dataverse) -> int:
     ensure_background_leads(dv)
     for entity_set, rid, subject in leftovers(dv):
         if entity_set == "leads":
-            dv.write("DELETE", f"leads({rid})", None, f"on-camera lead left from an earlier take: {subject}")
+            dv.write("DELETE", f"leads({rid})", None, f"demo lead left from an earlier run: {subject}")
     return 0
 
 
@@ -145,7 +145,7 @@ def main(argv=None, transport=None) -> int:
     ap.add_argument("command", choices=["check", "apply", "teardown"])
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
-    dv = Dataverse(transport or from_environment("MG_SALES_URL"), dry_run=a.dry_run)
+    dv = Dataverse(transport or from_environment("DATAVERSE_URL"), dry_run=a.dry_run)
     rc = {"check": check, "apply": apply, "teardown": teardown}[a.command](dv)
     for line in dv.log:
         print(line)

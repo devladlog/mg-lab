@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""PPL-02 state check, off camera, in the Sales Trial environment, as Lab Admin (read only: it never writes).
+"""PPL-02 state check, run before the demo, in the Sales Trial environment, as the lab owner (read only: it never writes).
 
   python ppl02_state.py show [--part <chapter>]
 
 Compares the environment with src/customization/contososaleslab.yaml, chapter by chapter, and prints OK / MISSING per
-component, so a retake can start from a known state. Reads MG_SALES_URL and DATAVERSE_ACCESS_TOKEN (never printed).
-Parts, in recording order: publisher, columns, sitevisit, view, chart. (The form tab, the site map page and the BPF step
-are checked in the app by the take itself: their XML isn't worth parsing for a yes/no.)
+component, so a new run can start from a known state. Reads DATAVERSE_URL and DATAVERSE_ACCESS_TOKEN (never printed).
+Parts, in demo order: publisher, columns, sitevisit, view, chart. (The form tab, the site map page and the BPF step
+are checked in the app during the demo: their XML isn't worth parsing for a yes/no.)
 """
 from __future__ import annotations
 
@@ -67,7 +67,7 @@ def main(argv=None, transport=None) -> int:
     ap.add_argument("command", choices=["show"])
     ap.add_argument("--part", choices=PARTS)
     a = ap.parse_args(argv)
-    return show(Dataverse(transport or from_environment("MG_SALES_URL")), a.part)
+    return show(Dataverse(transport or from_environment("DATAVERSE_URL")), a.part)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Compare an environment with the Contoso Procure schema, or reset what one part built (for a clean retake).
+"""Compare an environment with the Contoso Procure schema, or reset what one part built (for a clean rerun).
 
   python cpr_state.py show  --env-url https://contoso-dev.crm4.dynamics.com --part 1a
   python cpr_state.py reset --env-url https://contoso-dev.crm4.dynamics.com --part 1a          (plan only)

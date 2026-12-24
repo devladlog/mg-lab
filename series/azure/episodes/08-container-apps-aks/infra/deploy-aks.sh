@@ -43,6 +43,6 @@ for i in $(seq 1 30); do
   IP=$(kubectl get service orders-api -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
   [ -n "$IP" ] && break; sleep 10
 done
-# no -o wide: its extra columns (OS image, kernel, runtime) are wider than a recorded terminal
+# no -o wide: its extra columns (OS image, kernel, runtime) are wider than a normal terminal
 kubectl get nodes,pods,svc,hpa
 curl -fsS "http://$IP/" | python3 -m json.tool

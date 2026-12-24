@@ -1,4 +1,4 @@
-Formulas typed during the demo and then replaced. They are here so the code scenes show real text and the tests can prove the
+Formulas typed during the demo and then replaced. They are here so the walkthrough shows real text and the tests can prove the
 shipped app never contains them (tests/ContosoProcure.Canvas.Tests/LintTests.cs).
 
 - `duplicate-check-not-delegable.fx`: the first version of the duplicate check. DateDiff on a column is not in the

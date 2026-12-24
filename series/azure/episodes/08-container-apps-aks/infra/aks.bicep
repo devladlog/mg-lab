@@ -1,13 +1,13 @@
-// Episode 8, comparison: the same image on the smallest real AKS cluster we could justify for a recording.
+// Episode 8, comparison: the same image on the smallest real AKS cluster we could justify for a demo.
 //  - Free tier control plane (no uptime SLA, recommended for fewer than 10 nodes; dev/test only)
 //  - ONE system node, Standard_D4as_v6 (4 vCPU / 16 GiB): Learn requires at least 4 vCPUs and 4 GB for system
 //    pools and no B-series. Learn also says a production cluster with a single system pool must have at least two
-//    nodes (three recommended): one node is a lab-only shortcut for a recording window of at most two hours,
+//    nodes (three recommended): one node is a lab-only shortcut for a demo window of at most two hours,
 //    then the cluster is deleted.
 //  - Managed 64 GB OS disk, set explicitly so its size and price are known
 //  - The kubelet identity gets AcrPull on episode 8's registry (deployed by aca.bicep in the same group)
 // Pay-as-you-go while it exists: the node bills by the hour, busy or idle (check the current price on the Azure pricing
-// page). Delete it right after the AKS scenes.
+// page). Delete it right after the AKS part of the demo.
 
 targetScope = 'resourceGroup'
 

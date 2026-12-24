@@ -22,7 +22,7 @@ def test_apply_creates_the_catalog_and_the_two_background_leads():
     assert [round(r["amount"], 2) for r in fake.tables["productpricelevels"]] == [480.00, 2500.00]
     assert fake.tables["pricelevels"][0]["_transactioncurrencyid_value"] == "cur-1"
     leads = {l["companyname"]: l for l in fake.tables["leads"]}
-    assert set(leads) == {"Northwind Markets", "Litware Studios"}          # Dana Silva is typed on camera
+    assert set(leads) == {"Northwind Markets", "Litware Studios"}          # Dana Silva is typed during the demo
     assert all(l["description"] == SEED["marker"] for l in leads.values())
     assert leads["Northwind Markets"]["purchasetimeframe"] == 2
 
@@ -42,7 +42,7 @@ def test_draft_products_are_published():
     assert sum("PublishProductHierarchy" in p for p in posts(fake)) == 2
 
 
-def test_apply_removes_an_on_camera_lead_left_by_an_earlier_take():
+def test_apply_removes_a_demo_lead_left_by_an_earlier_run():
     old = {"leadid": "old", "subject": "Warehouse sensors for the Porto site", "companyname": "Fabrikam Logistics"}
     fake = FakeDataverse({**SAMPLE, "leads": [old]})
     prep.main(["apply"], transport=fake)

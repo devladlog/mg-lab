@@ -4,9 +4,9 @@
   python demo_requests.py apply  --env-url https://contoso-dev.crm4.dynamics.com --user alex.demo@contoso.com
   python demo_requests.py remove --env-url https://contoso-dev.crm4.dynamics.com --user alex.demo@contoso.com
 
-The home screen lists the requests whose Created By is the signed-in user. Rows created by the Lab Admin token would show Lab
-Admin, so every create is sent with the CallerObjectId header (Learn: impersonate another user with the Web API): Created By
-and the owner become Alex, Created By (Delegate) records Lab Admin. The caller needs the Act on Behalf of Another User privilege
+The home screen lists the requests whose Created By is the signed-in user. Rows created by the lab owner's token would show the lab
+owner, so every create is sent with the CallerObjectId header (Learn: impersonate another user with the Web API): Created By
+and the owner become Alex, Created By (Delegate) records the lab owner. The caller needs the Act on Behalf of Another User privilege
 (System Administrator in the lab) and Alex needs create rights on the two tables (see the episode article, prerequisites).
 
 Part 1B's import already creates Alex's 38 historical requests the same way; these ten are the recent ones, one in every open

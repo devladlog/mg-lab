@@ -1,6 +1,6 @@
 """Create, assign or remove the temporary Season 1 persona roles in src/security/lab-roles.json (before the demo).
 
-  python cpr_lab_roles.py apply  --env-url URL --user alex=$env:MG_ALEX_UPN --user sam=$env:MG_SAM_UPN ...   (plan)
+  python cpr_lab_roles.py apply  --env-url URL --user alex=$env:ALEX_UPN --user sam=$env:SAM_UPN ...   (plan)
   python cpr_lab_roles.py apply  --env-url URL --user ... --yes        (creates the roles and assigns them)
   python cpr_lab_roles.py remove --env-url URL --yes                   (deletes the roles; part 10A replaces them)
 

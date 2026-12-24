@@ -26,8 +26,8 @@ echo "== push 1.0.0"
 
 echo "== phase 2: what-if, then the app"
 export DEPLOY_APP=true IMAGE_TAG=1.0.0 REVISION_SUFFIX=v1-0-0
-# what-if prints full resource ids: mask the subscription id and the pusher's object id (never on screen or in a recording).
-# ResourceIdOnly: one line per resource and change type; the full property diff is wider than a recorded terminal.
+# what-if prints full resource ids: mask the subscription id and the pusher's object id (never on screen or in a shared log).
+# ResourceIdOnly: one line per resource and change type; the full property diff is wider than a normal terminal.
 az deployment group what-if -g "$RG" --parameters "$HERE/aca.bicepparam" --result-format ResourceIdOnly \
   | sed -E -e 's#/subscriptions/[0-9a-fA-F-]{36}#/subscriptions/<subscription-id>#g' -e "s/$PUSHER_OBJECT_ID/<object-id>/g"
 az deployment group create -g "$RG" -n aca-app --parameters "$HERE/aca.bicepparam" \
@@ -35,7 +35,7 @@ az deployment group create -g "$RG" -n aca-app --parameters "$HERE/aca.biceppara
 URL=$(out appUrl)
 echo "$URL" > "$STATE/url"
 for i in $(seq 1 30); do
-  # pretty-printed: one field per line, so the answer is readable in a recorded terminal
+  # pretty-printed: one field per line, so the answer is readable in a narrow terminal
   if BODY=$(curl -fsS "$URL/"); then echo "$BODY" | python3 -m json.tool; echo "App: $URL"; exit 0; fi
   sleep 10
 done

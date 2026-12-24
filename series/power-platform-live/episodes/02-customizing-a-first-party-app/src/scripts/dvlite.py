@@ -1,7 +1,7 @@
 """Minimal Dataverse Web API client for the Power Platform Live prepare scripts (run before the demo, on your own machine).
 
 The token comes from the DATAVERSE_ACCESS_TOKEN environment variable (az account get-access-token --resource <env url>,
-signed in as Lab Admin); the environment URL from MG_SALES_URL or MG_DEV_URL. Neither is ever printed. The transport
+signed in as the lab owner); the environment URL from DATAVERSE_URL. Neither is ever printed. The transport
 is injectable so the tests run every request against an in-memory fake, with no tenant.
 """
 from __future__ import annotations

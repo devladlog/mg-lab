@@ -12,7 +12,7 @@ Shows no subscription ID, tenant ID, resource ID or account name.
 .EXAMPLE
 ./src/Deploy-Avd.ps1 rg-contoso-azure-11 -PreflightOnly      # checks only, creates nothing
 .EXAMPLE
-./src/Deploy-Avd.ps1 rg-contoso-azure-11 -VmSize Standard_D2s_v4 -UserNamePrefix alex.demo   # recording: no Dsv5 quota, one existing user, no group
+./src/Deploy-Avd.ps1 rg-contoso-azure-11 -VmSize Standard_D2s_v4 -UserNamePrefix alex.demo   # demo: no Dsv5 quota, one existing user, no group
 .EXAMPLE
 ./src/Deploy-Avd.ps1 rg-contoso-azure-11 -VmSize Standard_D4s_v5 -EnableAutoscale   # real users: four cores, autoscale on
 #>
