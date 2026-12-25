@@ -132,6 +132,7 @@ Applied Skills:
 - [Power Apps in Microsoft Teams](series/power-platform-live/episodes/39-power-apps-in-teams/)
 - [Customize SharePoint List Forms with Power Apps](series/power-platform-live/episodes/40-sharepoint-list-forms/)
 - [After App Builder: Copilot Cowork and Your Lists](series/power-platform-live/episodes/41-app-builder/) · [guide](https://www.devladlog.com/articles/powerapps/2026-02-06-canvas-apps-fundamentals-complete-guide-2026/)
+- [After Cards: Adaptive Cards in Teams](series/power-platform-live/episodes/42-cards/)
 
 ## Programming Languages
 
